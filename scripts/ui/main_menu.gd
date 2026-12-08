@@ -1,6 +1,7 @@
 extends Control
 
-## 게임 시작 화면(타이틀). 가운데 제목·시작 버튼, 오른쪽 위 설정(#781), 오른쪽 아래 크레딧(#865).
+## 게임 시작 화면(타이틀). 가운데 제목·시작 버튼, 오른쪽 위 설정(#781), 오른쪽 아래 크레딧(#865),
+## 왼쪽 아래 버전·업데이트 상태(#880).
 ## 시작을 누르면 화면이 검게 페이드아웃된 뒤 인트로 씬으로 넘어갑니다.
 
 @export_file("*.tscn") var game_scene_path: String = "res://scenes/ui/intro.tscn"
@@ -12,6 +13,8 @@ extends Control
 @onready var credits_button: Button = $CreditsButton
 @onready var credits_panel: Control = $CreditsPanel
 @onready var fade_rect: ColorRect = $Fade
+@onready var version_label: Label = $VersionLabel
+@onready var restart_button: Button = $RestartButton
 
 const GameStateScript = preload("res://scripts/game/game_state.gd")
 
@@ -26,7 +29,27 @@ func _ready() -> void:
 	# 크레딧(#865)은 오른쪽 아래 — 설정창과 같은 방식으로 열고 닫는다.
 	credits_button.pressed.connect(_on_credits_pressed)
 	credits_panel.closed.connect(_on_credits_closed)
+	# 업데이트(#880) — 확인·받기는 Updater autoload가 백그라운드로 하고 여기는 보여 주기만 한다.
+	restart_button.pressed.connect(_on_restart_pressed)
+	Updater.changed.connect(_refresh_update)
+	_refresh_update()
 	start_button.grab_focus()
+
+
+func _refresh_update() -> void:
+	version_label.text = Updater.status_text()
+	var show_restart: bool = Updater.can_restart()
+	if restart_button.visible != show_restart:
+		restart_button.visible = show_restart
+
+
+func _on_restart_pressed() -> void:
+	Sfx.play(&"ui_click")
+	start_button.disabled = true
+	settings_button.disabled = true
+	credits_button.disabled = true
+	restart_button.disabled = true
+	Updater.restart_now()
 
 
 func _on_settings_pressed() -> void:
@@ -57,6 +80,7 @@ func _set_menu_focusable(on: bool) -> void:
 	start_button.focus_mode = mode
 	settings_button.focus_mode = mode
 	credits_button.focus_mode = mode
+	restart_button.focus_mode = mode
 
 
 func _on_start_pressed() -> void:
@@ -65,6 +89,7 @@ func _on_start_pressed() -> void:
 	start_button.disabled = true
 	settings_button.disabled = true
 	credits_button.disabled = true
+	restart_button.disabled = true
 	var tween := create_tween()
 	tween.tween_property(fade_rect, "color:a", 1.0, fade_seconds)
 	tween.tween_callback(_go_to_game)
