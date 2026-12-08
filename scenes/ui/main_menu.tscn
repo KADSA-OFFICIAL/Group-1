@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu_script"]
 [ext_resource type="FontFile" path="res://assets/fonts/EastSeaDokdo-Regular.ttf" id="2_title_font"]
@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/settings_panel.tscn" id="5_settings_panel"]
 [ext_resource type="Texture2D" path="res://assets/ui/settings_gear.png" id="6_gear"]
 [ext_resource type="PackedScene" path="res://scenes/ui/credits_panel.tscn" id="7_credits_panel"]
+[ext_resource type="FontVariation" path="res://assets/fonts/web_default_font.tres" id="8_body_font"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBox_gear"]
 
@@ -122,6 +123,44 @@ script = ExtResource("4_menu_button")
 line_gap = 8.0
 line_length = 14.0
 text = "크레딧"
+
+[node name="VersionLabel" type="Label" parent="."]
+; 왼쪽 아래 버전·업데이트 상태(#880) — `Updater.status_text()`. 오른쪽 아래 크레딧과
+; 같은 높이에 두되 흐리게: 조작 안내가 아니라 표시다. 글꼴은 본문(Noto Sans KR 400).
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = -62.0
+offset_right = 1000.0
+offset_bottom = -36.0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.5, 0.5, 0.55, 1)
+theme_override_fonts/font = ExtResource("8_body_font")
+theme_override_font_sizes/font_size = 19
+text = "v1.0.0"
+vertical_alignment = 1
+
+[node name="RestartButton" type="Button" parent="."]
+; 받아 둔 업데이트를 곧바로 적용한다(#880) — 받기가 끝났을 때만 보인다.
+visible = false
+custom_minimum_size = Vector2(200, 44)
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 52.0
+offset_top = -118.0
+offset_right = 252.0
+offset_bottom = -74.0
+grow_vertical = 0
+theme = ExtResource("3_button_theme")
+theme_override_font_sizes/font_size = 24
+script = ExtResource("4_menu_button")
+line_gap = 8.0
+line_length = 10.0
+text = "지금 다시 시작"
 
 [node name="SettingsPanel" parent="." instance=ExtResource("5_settings_panel")]
 
