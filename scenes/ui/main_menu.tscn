@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu_script"]
 [ext_resource type="FontFile" path="res://assets/fonts/EastSeaDokdo-Regular.ttf" id="2_title_font"]
@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/settings_gear.png" id="6_gear"]
 [ext_resource type="PackedScene" path="res://scenes/ui/credits_panel.tscn" id="7_credits_panel"]
 [ext_resource type="FontVariation" path="res://assets/fonts/web_default_font.tres" id="8_body_font"]
+[ext_resource type="PackedScene" path="res://scenes/ui/update_popup.tscn" id="9_update_popup"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBox_gear"]
 
@@ -142,25 +143,8 @@ theme_override_font_sizes/font_size = 19
 text = "v1.0.0"
 vertical_alignment = 1
 
-[node name="RestartButton" type="Button" parent="."]
-; 받아 둔 업데이트를 곧바로 적용한다(#880) — 받기가 끝났을 때만 보인다.
-visible = false
-custom_minimum_size = Vector2(200, 44)
-layout_mode = 1
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 52.0
-offset_top = -118.0
-offset_right = 252.0
-offset_bottom = -74.0
-grow_vertical = 0
-theme = ExtResource("3_button_theme")
-theme_override_font_sizes/font_size = 24
-script = ExtResource("4_menu_button")
-line_gap = 8.0
-line_length = 10.0
-text = "지금 다시 시작"
+[node name="UpdatePopup" parent="." instance=ExtResource("9_update_popup")]
+; 새 버전을 찾으면 오른쪽 아래에 뜬다(#883). 설정·크레딧 창보다 앞에 둬서 그 창들에 덮인다.
 
 [node name="SettingsPanel" parent="." instance=ExtResource("5_settings_panel")]
 

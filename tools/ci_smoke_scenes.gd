@@ -1764,7 +1764,7 @@ func _check_credits() -> void:
 
 ## 자동 업데이트(#880). 실제 받기·적용은 내보낸 빌드에서만 돌아 여기서는 못 본다(PR에
 ## 맥 내보내기 실측을 적었다). 여기서는 ① 에디터 빌드에서 꺼져 있는지(네트워크·팩 적재
-## 없음) ② autoload 맨 앞인지 ③ 판단 함수, 그리고 타이틀 표시를 본다.
+## 없음) ② autoload 맨 앞인지 ③ 판단 함수, 그리고 타이틀 표시·업데이트 팝업(#883)을 본다.
 func _check_updater() -> void:
 	var up: Node = root.get_node_or_null("Updater")
 	if up == null:
@@ -1817,45 +1817,95 @@ func _check_updater() -> void:
 			_fault("업데이트: decide(돌림 %s, 기반 %s, 받음 %s, 엔진 %s) = %s, 기대 %s" % [c[0], c[1], c[2], c[3], got, c[4]])
 	_ok("업데이트: 버전·매니페스트 판단")
 
-	# 타이틀 표시 — 상태를 잠깐 바꿔 보고 되돌린다.
+	# 타이틀 표시 — 상태를 잠깐 바꿔 보고 되돌린다. 버전 줄(#880)과 오른쪽 아래 팝업(#883).
 	var menu: Node = (load(MENU) as PackedScene).instantiate()
 	root.add_child(menu)
 	await process_frame
 	var label := menu.get_node_or_null("VersionLabel") as Label
-	var restart := menu.get_node_or_null("RestartButton") as Button
+	var popup := menu.get_node_or_null("UpdatePopup") as Control
+	var start_btn := menu.get_node_or_null("Layout/StartButton") as Button
+	var credits_btn := menu.get_node_or_null("CreditsButton") as Button
 	var base := str(up.get("base_version"))
-	if label == null or restart == null:
-		_fault("업데이트: 타이틀에 VersionLabel/RestartButton이 없다")
-	elif label.text != "v" + base or restart.visible:
-		_fault("업데이트: 타이틀 처음 표시가 이상하다(%s, 버튼 %s)" % [label.text, restart.visible])
+	var view := Rect2(Vector2.ZERO, root.get_visible_rect().size)
+	if label == null or popup == null:
+		_fault("업데이트: 타이틀에 VersionLabel/UpdatePopup이 없다")
+	elif label.text != "v" + base or bool(popup.call("is_shown")):
+		_fault("업데이트: 타이틀 처음 표시가 이상하다(%s, 팝업 %s)" % [label.text, popup.call("is_shown")])
+	elif menu.get_node("SettingsPanel").get_index() < popup.get_index() or menu.get_node("CreditsPanel").get_index() < popup.get_index():
+		_fault("업데이트: 팝업이 설정·크레딧 창보다 뒤에 선언돼 그 창 위에 그려진다")
 	else:
-		up.set("target_version", "9.9.9")
-		up.set("state", 5)  # READY
+		var panel := popup.get_node("Panel") as Control
+		var body := popup.get_node("%Body") as Label
+		var primary := popup.get_node("%PrimaryButton") as Button
+		var later := popup.get_node("%LaterButton") as Button
+		# (1) 받는 중 — 진행률, 주 버튼 없음
+		_set_update_state(up, 4, "9.9.9", 0.42, "", "")
+		await _wait(0.5)
+		var dl_ok := bool(popup.call("is_shown")) and panel.visible and body.text.contains("42%") \
+				and not primary.visible and later.visible and label.text.contains("42%")
+		var rect := panel.get_global_rect()
+		var place_ok := view.encloses(rect) and not rect.intersects(credits_btn.get_global_rect()) \
+				and rect.end.x > view.size.x - 80.0 and rect.end.y > view.size.y - 160.0
+		var focus_ok := start_btn.has_focus()
+		# (2) [나중에] → 닫힘, 같은 상태로 다시 알려도 안 뜸
+		later.pressed.emit()
+		await _wait(0.5)
 		up.emit_signal("changed")
 		await process_frame
-		var ready_ok := restart.visible and label.text.contains("9.9.9") and label.text.contains("다시 시작")
-		up.set("state", 4)  # DOWNLOADING
-		up.set("progress", 0.42)
-		up.emit_signal("changed")
+		var dismiss_ok := not bool(popup.call("is_shown")) and not panel.visible
+		# (3) 다 받음 — 닫았어도 상태가 바뀌었으니 다시 뜬다, [지금 업데이트]
+		_set_update_state(up, 5, "9.9.9", 1.0, "", "")
+		await _wait(0.5)
+		var ready_ok := bool(popup.call("is_shown")) and primary.visible and primary.text == "지금 업데이트"
+		# (4) 새 zip 필요 — 주소가 있을 때만 [받으러 가기], 노트 한 줄
+		_set_update_state(up, 6, "10.0.0", 0.0, "", "버그를 고쳤어요")
 		await process_frame
-		var dl_ok := not restart.visible and label.text.contains("42%")
-		up.set("state", 0)
-		up.set("target_version", "")
-		up.set("progress", 0.0)
-		up.emit_signal("changed")
+		var nopage_ok := not primary.visible and body.text.contains("itch.io") \
+				and (popup.get_node("%Notes") as Label).text == "버그를 고쳤어요"
+		_set_update_state(up, 6, "10.0.0", 0.0, "https://example.invalid/", "")
 		await process_frame
-		if not ready_ok:
-			_fault("업데이트: 받아 둔 상태에서 다시 시작 버튼·문구가 안 뜬다")
-		elif not dl_ok:
-			_fault("업데이트: 받는 중 진행률이 안 뜬다(%s)" % label.text)
-		elif label.text != "v" + base or restart.visible:
+		var page_ok := primary.visible and primary.text == "받으러 가기" and not (popup.get_node("%Notes") as Label).visible
+		# (5) 설정창이 열리면 팝업 버튼이 포커스를 못 받는다
+		(menu.get_node("SettingsButton") as Button).pressed.emit()
+		await process_frame
+		var cover_ok := primary.focus_mode == Control.FOCUS_NONE and later.focus_mode == Control.FOCUS_NONE
+		_press_cancel()
+		await process_frame
+		var uncover_ok := later.focus_mode == Control.FOCUS_ALL
+		_set_update_state(up, 0, "", 0.0, "", "")
+		up.set("popup_dismissed_key", "")
+		await _wait(0.5)
+		if not dl_ok:
+			_fault("업데이트: 받는 중 팝업이 이상하다(%s / 주 버튼 %s)" % [body.text, primary.visible])
+		elif not place_ok:
+			_fault("업데이트: 팝업 자리가 오른쪽 아래가 아니거나 크레딧 버튼과 겹친다(%s)" % rect)
+		elif not focus_ok:
+			_fault("업데이트: 팝업이 시작 버튼의 포커스를 빼앗았다")
+		elif not dismiss_ok:
+			_fault("업데이트: [나중에] 뒤에도 같은 상태로 팝업이 남거나 다시 뜬다")
+		elif not ready_ok:
+			_fault("업데이트: 받기가 끝나도 팝업·[지금 업데이트]가 안 뜬다")
+		elif not nopage_ok or not page_ok:
+			_fault("업데이트: 새 zip 팝업의 [받으러 가기]·노트가 이상하다")
+		elif not cover_ok or not uncover_ok:
+			_fault("업데이트: 설정창이 열린 동안 팝업 버튼 포커스 처리가 이상하다")
+		elif label.text != "v" + base or bool(popup.call("is_shown")) or panel.visible:
 			_fault("업데이트: 상태를 되돌려도 타이틀이 안 돌아온다(%s)" % label.text)
-		elif not Rect2(Vector2.ZERO, root.get_visible_rect().size).encloses(label.get_global_rect()):
+		elif not view.encloses(label.get_global_rect()):
 			_fault("업데이트: 버전 표시가 화면 밖이다(%s)" % label.get_global_rect())
 		else:
-			_ok("업데이트: 타이틀 버전·상태 표시")
+			_ok("업데이트: 타이틀 버전 줄·오른쪽 아래 팝업")
 	menu.free()
 	await process_frame
+
+
+func _set_update_state(up: Node, state: int, target: String, progress: float, page: String, notes: String) -> void:
+	up.set("state", state)
+	up.set("target_version", target)
+	up.set("progress", progress)
+	up.set("page_url", page)
+	up.set("notes", notes)
+	up.emit_signal("changed")
 
 
 func _with_file(m: Dictionary, f: Dictionary) -> Dictionary:

@@ -55,6 +55,11 @@ var target_version := ""
 var progress := 0.0
 ## 새 zip이 필요할 때 안내할 페이지(매니페스트의 `page`, 없으면 빈 문자열).
 var page_url := ""
+## 바뀐 점 한 줄(매니페스트의 `notes`). 팝업(#883)이 보여 준다.
+var notes := ""
+## 팝업에서 [나중에]를 누른 상태(`popup_key()`). 같은 상태로는 다시 안 띄우고, 받는 중에
+## 닫았어도 다 받으면(상태가 바뀌면) 다시 띄운다 — 할 일이 생긴 순간이라서.
+var popup_dismissed_key := ""
 
 var _http: HTTPRequest
 var _file: Dictionary = {}
@@ -262,6 +267,7 @@ func _on_manifest(result: int, code: int, _headers: PackedStringArray, body: Pac
 		return
 	var d: Dictionary = m
 	page_url = str(d.get("page", ""))
+	notes = _one_line(str(d.get("notes", "")))
 	target_version = str(d["version"]).trim_prefix("v")
 	match decide(d, version, base_version, _downloaded_version, engine_key()):
 		"none":
@@ -368,6 +374,28 @@ func status_text() -> String:
 		State.NEED_FULL:
 			return head + " · 새 버전 v%s — itch.io에서 새로 받아 주세요" % target_version
 	return head
+
+
+## 팝업을 띄울 상태인지 — 받는 중·준비됨·새 zip 필요.
+func wants_popup() -> bool:
+	if state != State.DOWNLOADING and state != State.READY and state != State.NEED_FULL:
+		return false
+	return popup_key() != popup_dismissed_key
+
+
+func popup_key() -> String:
+	return "%d:%s" % [state, target_version]
+
+
+func dismiss_popup() -> void:
+	popup_dismissed_key = popup_key()
+	changed.emit()
+
+
+## 노트는 팝업 한 줄 자리다 — 첫 줄만, 길면 자른다.
+static func _one_line(text: String) -> String:
+	var line := text.strip_edges().get_slice("\n", 0).strip_edges()
+	return line if line.length() <= 60 else line.substr(0, 59) + "…"
 
 
 func can_restart() -> bool:
