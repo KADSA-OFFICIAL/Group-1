@@ -8,7 +8,10 @@ extends Node
 ##      게임 전체 pck라 바뀐 씬·스크립트·그림이 전부 이 파일의 것으로 바뀐다.
 ##   2. 트리에 붙으면(`_ready`) GitHub Releases의 최신 `manifest.json`을 읽고, 새 버전이면
 ##      이 플랫폼의 pck를 백그라운드로 받아 크기·SHA-256을 확인한 뒤 적용 대기로 둔다.
-##   3. 다음 실행 때 1번이 그것을 불러온다. 타이틀의 "지금 다시 시작"은 그걸 앞당긴다.
+##   3. 플레이어가 게임을 껐다 켜면 1번이 그것을 불러온다. 타이틀 팝업(#883)이 업데이트를
+##      권장하고 [게임 끄기]를 준다 — 저절로 다시 켜지는 것(`OS.set_restart_on_exit`)은
+##      쓰지 않는다. 맥 .app·Windows에서 다시 띄우는 길이 플랫폼마다 달라 믿기 어렵고, 플레이어가
+##      직접 껐다 켜는 쪽이 무슨 일이 일어나는지 분명하다.
 ##
 ## **왜 `_init`이고 왜 맨 앞인가.** Godot은 autoload를 목록 순서대로 하나씩 *불러오고
 ## 만든 뒤*(`_init`) 다음 것으로 넘어가고, 전부 만든 뒤에야 트리에 붙이고 메인 씬을
@@ -370,7 +373,7 @@ func status_text() -> String:
 		State.DOWNLOADING:
 			return head + " · v%s 받는 중 %d%%" % [target_version, int(round(progress * 100.0))]
 		State.READY:
-			return head + " · v%s 준비됨 — 다시 시작하면 적용됩니다" % target_version
+			return head + " · v%s 준비됨 — 껐다 켜면 적용됩니다" % target_version
 		State.NEED_FULL:
 			return head + " · 새 버전 v%s — itch.io에서 새로 받아 주세요" % target_version
 	return head
@@ -398,15 +401,14 @@ static func _one_line(text: String) -> String:
 	return line if line.length() <= 60 else line.substr(0, 59) + "…"
 
 
-func can_restart() -> bool:
+func can_quit_to_apply() -> bool:
 	return state == State.READY
 
 
-## 받아 둔 패치를 곧바로 적용하려고 게임을 다시 켠다.
-func restart_now() -> void:
-	if not can_restart():
+## 받아 둔 패치를 적용하려고 게임을 끈다 — 다음에 켜면 `_init`이 얹는다.
+func quit_to_apply() -> void:
+	if not can_quit_to_apply():
 		return
-	OS.set_restart_on_exit(true, OS.get_cmdline_args())
 	var sfx := get_node_or_null("/root/Sfx")
 	if sfx != null and sfx.has_method("quit_cleanly"):
 		sfx.call("quit_cleanly")

@@ -1853,10 +1853,11 @@ func _check_updater() -> void:
 		up.emit_signal("changed")
 		await process_frame
 		var dismiss_ok := not bool(popup.call("is_shown")) and not panel.visible
-		# (3) 다 받음 — 닫았어도 상태가 바뀌었으니 다시 뜬다, [지금 업데이트]
+		# (3) 다 받음 — 닫았어도 상태가 바뀌었으니 다시 뜬다, 업데이트 권장 + [게임 끄기]
 		_set_update_state(up, 5, "9.9.9", 1.0, "", "")
 		await _wait(0.5)
-		var ready_ok := bool(popup.call("is_shown")) and primary.visible and primary.text == "지금 업데이트"
+		var ready_ok := bool(popup.call("is_shown")) and primary.visible and primary.text == "게임 끄기" \
+				and (popup.get_node("%Heading") as Label).text.contains("권장") and body.text.contains("껐다 켜면")
 		# (4) 새 zip 필요 — 주소가 있을 때만 [받으러 가기], 노트 한 줄
 		_set_update_state(up, 6, "10.0.0", 0.0, "", "버그를 고쳤어요")
 		await process_frame
@@ -1884,7 +1885,7 @@ func _check_updater() -> void:
 		elif not dismiss_ok:
 			_fault("업데이트: [나중에] 뒤에도 같은 상태로 팝업이 남거나 다시 뜬다")
 		elif not ready_ok:
-			_fault("업데이트: 받기가 끝나도 팝업·[지금 업데이트]가 안 뜬다")
+			_fault("업데이트: 받기가 끝나도 업데이트 권장 팝업·[게임 끄기]가 안 뜬다")
 		elif not nopage_ok or not page_ok:
 			_fault("업데이트: 새 zip 팝업의 [받으러 가기]·노트가 이상하다")
 		elif not cover_ok or not uncover_ok:

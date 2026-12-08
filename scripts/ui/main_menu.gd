@@ -30,7 +30,7 @@ func _ready() -> void:
 	credits_button.pressed.connect(_on_credits_pressed)
 	credits_panel.closed.connect(_on_credits_closed)
 	# 업데이트(#880) — 확인·받기는 Updater autoload가 백그라운드로 하고 여기는 버전 줄만 쓴다.
-	# 다시 시작·받으러 가기는 오른쪽 아래 팝업(#883)이 맡는다.
+	# 업데이트 권장·게임 끄기·받으러 가기는 오른쪽 아래 팝업(#883)이 맡는다.
 	Updater.changed.connect(_refresh_update)
 	_refresh_update()
 	start_button.grab_focus()

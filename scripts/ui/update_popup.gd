@@ -3,7 +3,7 @@ extends Control
 ## 타이틀 오른쪽 아래 업데이트 팝업(#883). `Updater`(#880)가 새 버전을 찾으면 뜬다.
 ##
 ##   받는 중   — "새 버전을 받고 있어요 42%"          [나중에]
-##   준비됨    — "다시 시작하면 적용돼요"             [지금 업데이트] [나중에]
+##   준비됨    — "업데이트를 권장해요 / 껐다 켜면 적용"  [게임 끄기] [나중에]
 ##   새 zip    — "itch.io에서 새로 받아 주세요"        [받으러 가기] [나중에]
 ##
 ## **포커스를 빼앗지 않는다.** 타이틀은 시작 버튼에 포커스가 있고 Enter가 게임 시작이다 —
@@ -69,9 +69,9 @@ func _fill() -> void:
 			body.text = "받고 있어요 %d%%" % int(round(float(Updater.progress) * 100.0))
 			primary.visible = false
 		Updater.State.READY:
-			heading.text = "업데이트 준비됨"
-			body.text = "다시 시작하면 새 버전이 적용돼요."
-			primary.text = "지금 업데이트"
+			heading.text = "업데이트를 권장해요"
+			body.text = "새 버전을 받아 뒀어요.\n게임을 껐다 켜면 적용돼요."
+			primary.text = "게임 끄기"
 			primary.visible = true
 		Updater.State.NEED_FULL:
 			heading.text = "새 버전이 나왔어요"
@@ -105,7 +105,7 @@ func _on_primary() -> void:
 		Updater.State.READY:
 			primary.disabled = true
 			later.disabled = true
-			Updater.restart_now()
+			Updater.quit_to_apply()
 		Updater.State.NEED_FULL:
 			if str(Updater.page_url) != "":
 				OS.shell_open(str(Updater.page_url))
