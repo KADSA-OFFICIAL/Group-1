@@ -563,7 +563,7 @@ main_menu → intro(프롤로그 컷신: street→back_gate 두 장면뿐, `scri
   - **패치로 못 바꾸는 것**: `updater.gd` 자신, `project.godot`(입력 맵·autoload 목록·창 설정), 엔진 버전. 그런 변경은 새 zip을 itch.io에 올리고 `--min-base`를 그 버전으로 올린다 — 더 오래된 zip은 "itch.io에서 새로 받아 주세요"만 본다. 매니페스트의 `godot`(major.minor)이 다르면 역시 새 zip으로 돌린다.
   - **꺼지는 곳**: `template` 기능이 없는 에디터·헤드리스 CI(에디터에서 얹으면 고치는 파일이 user://의 옛 파일로 가려진다), 웹(페이지가 늘 최신판). 시험할 때는 `AFTERSCHOOL_UPDATE_URL`로 매니페스트 주소를 바꾼다.
   - **출시**: `config/version`을 올려 커밋 → `python3 tools/make_update.py --min-base <가장 오래된 호환 zip 버전> --notes "…"` → `build/update/v<버전>/`의 pck 둘 + `manifest.json` → `--publish`(또는 찍히는 `gh release create` 명령). 태그 `v<min_base>`가 있으면 그때와 `project.godot`을(버전 줄 빼고) 비교해 다르면 멈춘다 — **zip을 낼 때 그 커밋에 `v<버전>` 태그를 달아 둘 것.** 릴리스는 초안·프리릴리스가 아니어야 `latest`가 가리킨다.
-  - **v1.0.0 zip에는 Updater가 없다** — 첫 Updater 버전은 반드시 새 zip으로 내야 하고, 그 버전이 첫 `min_base`다.
+  - **v1.0.0 zip에는 Updater가 없다** — 첫 Updater 버전 **v1.0.1(#886)**을 새 zip으로 냈다. **다음 패치는 `--min-base 1.0.1`**(태그 `v1.0.1`이 project.godot 비교 기준이다). v1.0.0을 가진 사람은 itch.io에서 새로 받아야 한다.
   - 실측(맥, 4.6.2 release 템플릿 + 로컬 서버): 받기 → 재실행 적용(패치에 새 `class_name` 포함), 받아 둔 뒤 오프라인 시작, 패치 파일 손상 → 버리고 기반, 매니페스트 해시 변조 → 거절, 기반이 패치보다 새로우면 패치 삭제. Windows 실행은 사용자 F5 몫이다.
   - **저절로 다시 켜지 않는다**(#883, 사용자 결정) — 팝업이 업데이트를 권장하고 [게임 끄기]만 준다. 플레이어가 껐다 켜면 적용된다. `OS.set_restart_on_exit`은 맥 .app·Windows에서 다시 띄우는 길이 달라 실측 없이 믿기 어렵고, 직접 껐다 켜는 쪽이 무슨 일인지 분명하다.
 - **전체화면(#778)**: `DisplayMode` autoload(`scripts/game/display_mode.gd`)가 쥔다 — **F11**(`fullscreen` 입력)·타이틀·일시정지 메뉴 설정창의 전체화면 옵션이 모두 `DisplayMode.toggle()`을 탄다. 선택은 `user://settings.cfg`(`[display] fullscreen`)에 저장되고 다음 실행에 복원된다.
