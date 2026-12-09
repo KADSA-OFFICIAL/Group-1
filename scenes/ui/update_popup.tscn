@@ -1,0 +1,135 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/update_popup.gd" id="1_popup_script"]
+[ext_resource type="FontFile" path="res://assets/fonts/YeonSung-Regular.ttf" id="2_title_font"]
+[ext_resource type="FontFile" path="res://assets/fonts/NotoSansKR-VF.ttf" id="3_body_font"]
+[ext_resource type="Theme" path="res://assets/ui/menu_button_theme.tres" id="4_button_theme"]
+[ext_resource type="Script" path="res://scripts/ui/menu_button.gd" id="5_menu_button"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_popup"]
+; 설정·크레딧 창과 같은 어두운 갈색 종이 톤(#781). 테두리만 한 단 밝게 — 알림이라 눈에 띄어야 한다.
+bg_color = Color(0.09, 0.085, 0.08, 0.97)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.5, 0.45, 0.37, 1)
+
+[node name="UpdatePopup" type="Control"]
+; 타이틀 오른쪽 아래 업데이트 팝업(#883). 루트는 클릭을 통과시킨다 — 패널만 받는다.
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_popup_script")
+
+[node name="Panel" type="PanelContainer" parent="."]
+; 크레딧 버튼(아래 끝 -24, 위 끝 -76) 바로 위. 아래 끝을 고정하고 위로 자란다.
+visible = false
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -464.0
+offset_top = -96.0
+offset_right = -24.0
+offset_bottom = -96.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_popup")
+
+[node name="Margin" type="MarginContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 18
+
+[node name="Rows" type="VBoxContainer" parent="Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="Panel/Margin/Rows"]
+layout_mode = 2
+
+[node name="Heading" type="Label" parent="Panel/Margin/Rows/Header"]
+unique_name_in_owner = true
+; 제목은 설정창·소지품 창과 같은 연성 + 붉은 그림자.
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.86, 0.75, 1)
+theme_override_colors/font_shadow_color = Color(0.42, 0.07, 0.06, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("2_title_font")
+theme_override_font_sizes/font_size = 34
+text = "새 버전이 나왔어요"
+
+[node name="Spacer" type="Control" parent="Panel/Margin/Rows/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Versions" type="Label" parent="Panel/Margin/Rows/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.55, 0.52, 0.47, 1)
+theme_override_fonts/font = ExtResource("3_body_font")
+theme_override_font_sizes/font_size = 18
+text = "v1.0.0 → v1.0.1"
+
+[node name="Rule" type="ColorRect" parent="Panel/Margin/Rows"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+color = Color(0.36, 0.33, 0.28, 0.6)
+
+[node name="Body" type="Label" parent="Panel/Margin/Rows"]
+unique_name_in_owner = true
+; 줄바꿈은 문구에 직접 넣는다 — 자동 줄바꿈은 한글 어절을 쪼갠다(#770).
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.86, 0.75, 1)
+theme_override_fonts/font = ExtResource("3_body_font")
+theme_override_font_sizes/font_size = 21
+text = "새 버전을 받아 뒀어요.\n게임을 껐다 켜면 적용돼요."
+
+[node name="Notes" type="Label" parent="Panel/Margin/Rows"]
+unique_name_in_owner = true
+; 바뀐 점 한 줄(매니페스트 notes). 없으면 숨긴다.
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.58, 0.52, 1)
+theme_override_fonts/font = ExtResource("3_body_font")
+theme_override_font_sizes/font_size = 18
+text_overrun_behavior = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Panel/Margin/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 28
+alignment = 2
+
+[node name="PrimaryButton" type="Button" parent="Panel/Margin/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 46)
+layout_mode = 2
+theme = ExtResource("4_button_theme")
+theme_override_font_sizes/font_size = 26
+script = ExtResource("5_menu_button")
+line_gap = 8.0
+line_length = 10.0
+text = "게임 끄기"
+
+[node name="LaterButton" type="Button" parent="Panel/Margin/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 46)
+layout_mode = 2
+theme = ExtResource("4_button_theme")
+theme_override_font_sizes/font_size = 26
+script = ExtResource("5_menu_button")
+line_gap = 8.0
+line_length = 10.0
+text = "나중에"
