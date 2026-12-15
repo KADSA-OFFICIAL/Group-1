@@ -112,6 +112,22 @@ func _until(cond: Callable, seconds: float) -> bool:
 	return bool(cond.call())
 
 
+## 플레이어를 `target` 바로 옆에 세우고 그쪽을 보게 한다. 머리 위 `[E]` 프롬프트가
+## 뜨면 true. 물건이 집기·벽에 붙어 있어 어느 쪽에 설 수 있는지 모르므로 네 방향을
+## 차례로 시도한다(조사 존이 닿는 거리: 앞 68px·옆 48px).
+func _stand_by(player: Node, target: Node2D, prompt: CanvasItem) -> bool:
+	if player == null or target == null or prompt == null:
+		return false
+	for off in [Vector2(0, 50), Vector2(50, 0), Vector2(-50, 0), Vector2(0, -50)]:
+		player.set("global_position", target.global_position + off)
+		player.set("facing_direction", -off.normalized())
+		for i in 4:
+			await physics_frame
+		if prompt.visible:
+			return true
+	return false
+
+
 ## 층 씬을 붙이고 미닫이문 전부를 열고 닫아 본다.
 func _check_floor(fl: int) -> void:
 	var path := "res://scenes/background/school_floor_%d.tscn" % fl
@@ -649,7 +665,14 @@ func _check_artroom_intro() -> void:
 	await _wait(0.2)
 	if bool(intro.get("_fired")):
 		_fault("도입부: 단서 하나만 조사했는데 수위가 왔다")
-	# 둘이면 온다
+	var player: Node = main.get_node_or_null("Player")
+	var cam := player.get_node_or_null("Camera2D") as Camera2D if player != null else null
+	var prompt: CanvasItem = player.get_node_or_null("Visuals/Anchor/InteractPrompt") \
+			if player != null else null
+
+	# 둘이면 온다. **단서 옆에 서서** 부른다 — 실제 플레이에서는 늘 그렇고, 그래야
+	# 머리 위 `[E] 조사하기`가 떠 있는 채로 장면에 들어간다(#892).
+	var stood := await _stand_by(player, bg.get_node("Belongings") as Node2D, prompt)
 	bg.get_node("Belongings").call("interact", null)
 	await _wait(0.2)
 	if not bool(intro.get("_fired")):
@@ -657,8 +680,17 @@ func _check_artroom_intro() -> void:
 	else:
 		_ok("도입부 발동 조건")
 
-	var player: Node = main.get_node_or_null("Player")
-	var cam := player.get_node_or_null("Camera2D") as Camera2D if player != null else null
+	# 장면 동안 머리 위 프롬프트가 붙박이면 안 된다(#892) — `_freeze`가 물리 처리를
+	# 끊으면 프롬프트 갱신도 멈춰 마지막 상태로 굳는다.
+	if not stood:
+		_fault("도입부 1막: 소지품 봉투 옆에 서도 [E] 프롬프트가 안 떠서 검사 전제가 안 선다")
+	elif not await _until(func() -> bool:
+			return player != null and not player.is_physics_processing(), 5.0):
+		_fault("도입부 1막: 장면이 시작됐는데 조작이 안 끊긴다")
+	elif prompt != null and prompt.visible:
+		_fault("도입부 1막: 문 클로즈업 동안 머리 위 [E] 프롬프트가 남았다 (%s)" % prompt.get("text"))
+	else:
+		_ok("도입부 1막 프롬프트 감춤")
 
 	# ── 1막: 조작이 돌아오고 숨을 유예가 돈다(#465) ─────────────────
 	if not await _until(func() -> bool:
@@ -691,6 +723,8 @@ func _check_artroom_intro() -> void:
 		_fault("도입부: IntroJanitor가 없다")
 	elif jan.visible:
 		_fault("도입부: 숨기 전인데 수위가 벌써 보인다")
+	# 캐비닛 앞에 서서 숨는다 — 머리 위에 `[E] 숨기`가 뜬 채로 2막에 들어간다(#892).
+	var stood_hide := await _stand_by(player, bg.get_node("HideArtCabinet") as Node2D, prompt)
 	bg.get_node("HideArtCabinet").call("interact", player)
 	if player.get("is_hiding") != true:
 		_fault("도입부 2막: 캐비넷에 숨지 못했다")
@@ -709,6 +743,13 @@ func _check_artroom_intro() -> void:
 		_fault("도입부 2막: 장면 도중인데 입력이 살아 있다(캐비넷에서 나갈 수 있다)")
 	else:
 		_ok("도입부 2막 입력 잠금")
+	# 입력이 잠겼는데 `[E] 나오기`가 떠 있으면 눌러도 안 되는 안내다(#892).
+	if not stood_hide:
+		_fault("도입부 2막: 캐비닛 옆에 서도 [E] 프롬프트가 안 떠서 검사 전제가 안 선다")
+	elif prompt != null and prompt.visible:
+		_fault("도입부 2막: 자백 동안 머리 위 [E] 프롬프트가 남았다 (%s)" % prompt.get("text"))
+	else:
+		_ok("도입부 2막 프롬프트 감춤")
 	# 캐비넷 앞까지 오는가 — WallFade 마스크가 389px 밖을 검게 칠한다
 	var cabinet := bg.get_node("HideArtCabinet") as Node2D
 	if jan != null and not await _until(func() -> bool:
@@ -723,6 +764,11 @@ func _check_artroom_intro() -> void:
 		_fault("도입부 3막: 자백이 끝났는데 유예 타이머가 안 돈다(60초 대기)")
 	else:
 		_ok("도입부 3막 유예 시작")
+		# 조작이 돌아오면 프롬프트도 돌아와야 한다 — 아직 캐비닛 안이라 `[E] 나오기`(#892).
+		if prompt != null and not await _until(func() -> bool: return prompt.visible, 2.0):
+			_fault("도입부 3막: 조작이 돌아왔는데 캐비닛 안 [E] 프롬프트가 안 돌아온다")
+		else:
+			_ok("도입부 3막 프롬프트 복귀")
 	# **여기서 붙잡아 둔다** — 유예는 매 프레임 줄어들어 아래 검사까지 가면 값이 달라진다.
 	var grace_at_start := float(intro.get("_grace"))
 	if jan != null and jan.visible:
@@ -813,10 +859,8 @@ func _check_artroom_intro() -> void:
 	# 시절에는 이설이 **대기 포즈로 미끄러졌다**. 연출용 이동 API를 직접 굴려
 	# 프레임이 실제로 넘어가는지 본다(컷신 전체를 돌리면 20초가 넘는다).
 	var spr: Sprite2D = null
-	var prompt: CanvasItem = null
 	if player != null:
 		spr = player.get_node_or_null("Visuals/Anchor/Body") as Sprite2D
-		prompt = player.get_node_or_null("Visuals/Anchor/InteractPrompt") as CanvasItem
 	if player == null or spr == null or not player.has_method("scripted_step"):
 		_fault("컷신 걷기: 연출용 이동 API(scripted_step)나 스프라이트가 없다")
 	else:
