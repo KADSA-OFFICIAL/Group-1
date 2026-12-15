@@ -528,8 +528,16 @@ func _drain() -> void:
 ##
 ## 숨은 동안에도 이걸 건다(2막). `player_controller`가 `_unhandled_input`에서
 ## E를 받아 캐비넷을 나가므로, 입력을 안 끊으면 자백 도중에 걸어 나올 수 있다.
+##
+## 창문 컷신과 같은 연출용 API(`begin_scripted_motion`)를 탄다(#892) — 물리 처리만
+## 끊으면 머리 위 `[E] …` 프롬프트가 마지막 상태로 굳어, 1막 클로즈업 내내 방금
+## 조사한 단서의 안내가, 2막 자백 내내 눌러도 안 되는 `[E] 나오기`가 떠 있었다.
+## 풀 때는 물리 처리가 돌아오며 다음 프레임에 그 자리 기준으로 다시 갱신된다.
 func _freeze(player: Node, on: bool) -> void:
 	if player == null:
+		return
+	if player.has_method("begin_scripted_motion"):
+		player.call("begin_scripted_motion" if on else "end_scripted_motion")
 		return
 	if on:
 		player.set("velocity", Vector2.ZERO)
