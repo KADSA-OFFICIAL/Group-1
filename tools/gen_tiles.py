@@ -46,6 +46,7 @@ gen_floors.py의 `SPRITE`다.
 """
 from __future__ import annotations
 
+import math
 import pathlib
 import struct
 import sys
@@ -336,303 +337,801 @@ def p_glass(dx: int, dy: int, gw: int, gh: int) -> float:
 # --------------------------------------------------------------------------- 오브젝트 그림
 # 위 무늬가 "이어붙는 재질"이라면 아래는 "경계가 있는 물건"이다(#259).
 #
-# 왜 나누는가: 재질 무늬는 `Polygon2D.uv`를 비워 정점 좌표를 UV로 쓴다 — 맵
-# 전체가 하나의 격자에 정렬된다(#246 규약 ③). 넓게 이어지는 바닥·벽에는 맞지만
-# 44x26짜리 책상에는 월드 격자의 아무 조각이나 잘려 들어가서, 상판도 모서리도
-# 서랍선도 있을 자리가 없었다. 집기는 gen_floors가 **오브젝트 로컬 UV**를 넣어
-# 그림 한 장을 물건 하나에 맞춰 늘린다.
+# 재질 무늬는 `Polygon2D.uv`를 비워 정점 좌표를 UV로 쓴다 — 맵 전체가 하나의
+# 격자에 정렬된다(#246 규약 ③). 집기는 gen_floors가 **오브젝트 로컬 UV**를 넣는다.
 #
-# 그래서 이 그림들은 **이어붙지 않아도 된다** — `_check_periodic`을 돌리지
-# 않는다. 대신 평균 휘도·명암·도트 격자 규약은 재질과 똑같이 지킨다.
+# #910 전에는 32x32(16x16도트) 한 장을 집기 경계상자에 늘려 썼다. 그래서 도트가
+# 물건마다 달랐고(270x70 작업대는 17x4px, 96x96 나무는 6x6px) 16도트 안에는 테두리
+# 말고 담을 것이 없었다. 지금은 **gen_floors가 집기 크기마다 따로 굽는다**
+# (`bake_object`, `assets/tiles/obj/<이름>_<가로>x<세로>.png`) — 모든 집기의 도트가
+# 월드 2px로 같고 UV는 1:1이다.
 #
-# 크기가 제각각인 집기에 한 장을 늘려 쓰므로(책상 44x26, 실험대 140x38, 사물함
-# 40x세로) **칸 수를 비율로 잡는다**. 문 네 짝짜리 사물함은 폭이 얼마든 네 짝으로
-# 보이고, 늘어나도 "무엇인지"는 유지된다.
+# 그래서 무늬 함수는 **도트 단위(절대 크기)**로 적는다. `(dx, dy, gw, gh)`의 gw·gh는
+# 이 집기의 도트 수다. 테두리 1도트, 손잡이 3x1도트, 서랍 칸 14도트, 널 4도트처럼
+# 고정 크기 요소를 두고, 물건이 커지면 요소가 커지는 게 아니라 **개수가 는다**
+# (서랍 칸 수 = gw / 14, 선반 단 수 = gh / 8). `gw / 3` 같은 비율은 쓰지 않는다 —
+# 그러면 큰 물건에서 요소가 같이 늘어나 도트가 도로 뭉개진다.
+# 같은 그림이 가로·세로로 다 쓰이는 것(칸막이·선반·캔버스)은 **긴 축**을 보고 방향을
+# 정한다. 빛은 왼쪽 위에서 온다.
+# 이어붙지 않아도 되므로 `_check_periodic`은 안 돌린다. 평균 휘도·명암·도트 격자
+# 규약은 재질과 똑같이 지킨다.
 
-def _edge(dx: int, dy: int, gw: int, gh: int) -> int:
-    """네 변 중 가장 가까운 변까지의 거리(도트)."""
-    return min(dx, dy, gw - 1 - dx, gh - 1 - dy)
+BG = 0.88           # 물건 바깥(둥근 물건이 놓인 네모 칸) — 바닥이 비쳐 보이게
+
+
+def _r(dx: int, dy: int, cx: float, cy: float, rx: float, ry: float) -> float:
+    """도트 중심 기준 타원 반경(1.0이 둘레)."""
+    return (((dx + 0.5 - cx) / rx) ** 2 + ((dy + 0.5 - cy) / ry) ** 2) ** 0.5
+
+
+def _streak(u: int, v: int, seed: int, length: int = 8, chance: float = 0.30,
+            dim: float = 0.07) -> float:
+    """결 — 줄(v)마다 어긋난 토막(길이 `length`도트)이 가끔 어둡다. 점 잡음이 아니라 줄이다."""
+    shift = int(rnd(v, seed) * length)
+    return -dim if rnd((u + shift) // length, v, seed + 1) < chance else 0.0
+
+
+def _cells(pos: int, total: int, n: int) -> tuple[int, int, int]:
+    """`total`도트를 `n`칸으로 나눈 칸 번호, 칸 안 위치, 칸 폭."""
+    c = min(n - 1, pos * n // total)
+    x0, x1 = c * total // n, (c + 1) * total // n
+    return c, pos - x0, x1 - x0
+
+
+def _face_h(gh: int) -> int:
+    """앞면 높이(도트) — 크기에 따라 1~4."""
+    return max(1, min(4, gh // 6))
 
 
 def o_desk(dx: int, dy: int, gw: int, gh: int) -> float:
-    """책상·탁자·실험대. 어두운 모서리 + 밝은 상판 + 서랍선."""
-    e = _edge(dx, dy, gw, gh)
-    if e == 0:
-        return 0.55                                   # 바깥 모서리 그림자
-    v = 0.90 + jit(0.04, dx, dy, 301)
-    if e == 1:
-        v = 0.99                                      # 상판 가장자리 빛
-    if dy == gh - 4:
-        v = 0.68                                      # 서랍선
-    if rnd(dx, dy, 302) > 0.94:
-        v -= 0.05                                     # 잔 결
+    """책상·작업대·정물대. 위: 나무 상판(긴 축 방향 널 + 결) / 아래: 서랍 앞면 + 손잡이."""
+    fh = _face_h(gh)
+    ftop = gh - 1 - fh                                # 앞면 첫 줄(마지막 줄은 윤곽)
+    if dy >= ftop:
+        n = max(1, gw // 14)                          # 서랍 칸 폭 14도트
+        c, lx, cw = _cells(dx, gw, n)
+        v = 0.80 + jit(0.03, c, 301)
+        if dy == ftop:
+            return 0.66                               # 상판 밑 그늘
+        if lx == 0 and c > 0:
+            return 0.56                               # 서랍 사이
+        if dy == ftop + 1 + (fh - 2) // 2 and abs(lx - cw // 2) <= 1 and fh >= 2:
+            return 0.46                               # 손잡이 3x1
+        return v
+    u, w = (dx, dy) if gw >= gh else (dy, dx)         # 널은 긴 축 방향
+    p = (w - 1) // 4                                  # 널 폭 4도트
+    if (w - 1) % 4 == 3:
+        return 0.70                                   # 널 사이 틈
+    v = 0.90 + jit(0.04, p, 302) + _streak(u, w, 303)
+    if gw > 40 and (u + p * 13) % 38 == 0:
+        v = 0.74                                      # 긴 상판의 이음매
     return v
 
 
 def o_chair(dx: int, dy: int, gw: int, gh: int) -> float:
-    """의자. 놓이는 방향이 제각각(책상 아래·오른쪽)이라 상하좌우 대칭으로 만든다."""
-    e = _edge(dx, dy, gw, gh)
-    if e == 0:
-        return 0.52
-    if e == 1:
-        return 0.88                                   # 등받이·팔걸이 테
-    v = 0.95 + jit(0.05, dx, dy, 311)
-    cx0, cy0 = (gw - 1) / 2.0, (gh - 1) / 2.0
-    r = (((dx - cx0) / (gw * 0.26)) ** 2 + ((dy - cy0) / (gh * 0.26)) ** 2) ** 0.5
-    if r < 1.0:
-        v -= 0.12                                     # 눌린 방석
-    return v
-
-
-def o_locker(dx: int, dy: int, gw: int, gh: int) -> float:
-    """사물함 한 벌. 문 네 짝 + 손잡이 — 폭이 얼마든 네 짝으로 보인다."""
-    e = _edge(dx, dy, gw, gh)
-    if e == 0:
-        return 0.54
-    door = max(2, gw // 4)
-    ix = dx % door
-    v = 0.90 + jit(0.03, dx // door, dy, 321)
-    if ix == 0:
-        v = 0.62                                      # 문 사이 틈
-    if ix == door - 2 and abs(dy - gh // 2) <= 1:
-        v = 0.55                                      # 손잡이
-    if dy == 1:
-        v += 0.07                                     # 위 모서리 빛
-    return v
-
-
-def o_shelf(dx: int, dy: int, gw: int, gh: int) -> float:
-    """선반. 널 세 단 + 양옆 기둥."""
-    e = _edge(dx, dy, gw, gh)
-    if e == 0:
-        return 0.52
-    band = max(2, gh // 3)
-    v = 0.88 + jit(0.05, dx, dy // band, 331)
-    if dy % band == 0:
-        v = 0.63                                      # 단 사이 그늘
-    if dx in (1, gw - 2):
-        v = 0.72                                      # 기둥
+    """의자. 위쪽 등받이 띠(살 무늬) + 아래 방석. 놓이는 방향이 다양해 좌우 대칭이다."""
+    back = 2 if gh < 10 else 3
+    if dy <= back:
+        v = 0.64
+        if dy == 1:
+            v = 0.74
+        if gw >= 8 and dx % 3 == 2:
+            v -= 0.08                                 # 등받이 살
+        return v
+    v = 0.93 + jit(0.02, dx, dy, 311)
+    if dy == back + 1:
+        return 0.74                                   # 등받이 밑 그늘
+    if gh >= 9 and gw >= 9:
+        if dy >= gh - 4 and (2 <= dx <= 3 or gw - 4 <= dx <= gw - 3):
+            return 0.50                               # 앞다리 두 개(방석 앞으로 삐져나온다)
+        if dy == gh - 4:
+            return 0.78                               # 방석 앞 모서리 그늘
+        if dy == gh - 5 and 2 <= dx < gw - 2:
+            v += 0.05                                 # 방석 앞 둥근 면
     return v
 
 
 def o_sink(dx: int, dy: int, gw: int, gh: int) -> float:
-    """세면대·소변기. 테두리 안에 오목한 대야, 위쪽에 수도꼭지."""
-    e = _edge(dx, dy, gw, gh)
-    if e == 0:
-        return 0.58
-    cx0, cy0 = (gw - 1) / 2.0, (gh - 1) / 2.0
-    r = (((dx - cx0) / (gw * 0.40)) ** 2 + ((dy - cy0) / (gh * 0.34)) ** 2) ** 0.5
-    v = 0.95 + jit(0.03, dx, dy, 341)
+    """세면대·소변기. 테두리 안 오목한 대야 + 배수구, 위 테두리에 수도꼭지.
+    긴 세면대(196x64)는 대야 26도트마다 하나씩 — 대야가 늘어난다."""
+    n = max(1, round(gw / 26)) if gw >= gh * 2 else 1
+    c, lx, cw = _cells(dx, gw, n)
+    ucx = c * gw / n + cw / 2.0
+    band = 3 if gh >= 12 else 2                       # 위 테두리(수도꼭지 띠)
+    by0, by1 = band + 1, gh - 3                       # 대야 세로 범위
+    bcy, bhy = (by0 + by1) / 2.0, (by1 - by0) / 2.0
+    bhx = cw / 2.0 - 2.0
+    r = (abs((dx + 0.5 - ucx) / bhx) ** 3 + abs((dy + 0.5 - bcy) / bhy) ** 3) ** (1 / 3.0)
+    if dy <= band:
+        if abs(dx + 0.5 - ucx) < 1.6 and dy >= 1:
+            return 0.98 if dx + 0.5 - ucx < -0.5 else 0.60   # 수도꼭지(왼쪽 하이라이트)
+        if cw >= 18 and abs(abs(dx + 0.5 - ucx) - 4.0) < 1.0 and dy <= 2:
+            return 0.66                               # 수도꼭지 양옆 손잡이
+        return 0.95 + jit(0.03, dx, dy, 341)
     if r < 1.0:
-        v = 0.74 + 0.14 * r                           # 대야 — 가운데가 깊다
-    if r < 0.30:
-        v = 0.60                                      # 배수구
-    if dy <= 2 and abs(dx - cx0) < 1.6:
-        v = 0.56                                      # 수도꼭지
-    return v
+        if r > 0.84:
+            return 0.60                               # 대야 안쪽 가장자리
+        t = ((dx + 0.5 - ucx) / bhx + (dy + 0.5 - bcy) / bhy) / 2.0
+        v = 0.76 + 0.10 * t                           # 왼쪽 위가 어둡고(벽) 오른쪽 아래가 밝다
+        if abs(dx + 0.5 - ucx) < 1.2 and abs(dy + 0.5 - bcy - bhy * 0.25) < 1.2:
+            v = 0.44                                  # 배수구
+        return v
+    return 0.95 + jit(0.03, dx, dy, 342)
 
 
-def o_screen(dx: int, dy: int, gw: int, gh: int) -> float:
-    """모니터·화면. 두꺼운 베젤 + 대각 반사가 있는 유리."""
-    if _edge(dx, dy, gw, gh) <= 1:
-        return 0.50                                   # 베젤
-    v = 0.74 + jit(0.02, dx, dy, 351)
-    if (dx + dy) % 7 == 0:
-        v = 0.94                                      # 반사 띠
+def o_toilet(dx: int, dy: int, gw: int, gh: int) -> float:
+    """대변기를 위에서 본 것. 위쪽 물탱크(+ 물내림 단추) + 변기 시트 고리 + 물이 담긴 안쪽."""
+    tank = max(3, gh // 4)
+    if dy <= tank:
+        if dy >= tank - 1 and abs(dx + 0.5 - gw / 2.0) < 4 and dy == tank:
+            return 0.60                               # 탱크 앞 그늘
+        if abs(dx + 0.5 - gw / 2.0) < 1.5 and dy == 2:
+            return 0.50                               # 물내림 단추
+        if dx in (0, gw - 1) or dy == 0:
+            return 0.52
+        return 0.96 + jit(0.02, dx, dy, 421) - (0.08 if dy == tank - 1 else 0.0)
+    cx, cy = gw / 2.0, tank + (gh - tank) / 2.0
+    rx, ry = gw * 0.40, (gh - tank) * 0.46
+    r = _r(dx, dy, cx, cy, rx, ry)
+    if r > 1.0:
+        # 변기 바깥 — 오른쪽 아래로 접지 그림자
+        if _r(dx - 1, dy - 1, cx, cy, rx, ry) <= 1.0:
+            return 0.62
+        return BG
+    if r > 0.90:
+        return 0.50                                   # 윤곽
+    if r > 0.62:
+        return 0.99 - 0.08 * (dx + dy) / (gw + gh)    # 시트 고리
+    v = 0.58 + 0.14 * r                               # 안쪽 물 — 가운데가 깊다
+    if _r(dx, dy, cx - rx * 0.25, cy - ry * 0.25, 1.4, 1.0) < 1.0:
+        v = 0.80                                      # 물 위 반사
     return v
 
 
 def o_panel(dx: int, dy: int, gw: int, gh: int) -> float:
-    """칸막이·문짝. 평평한 판 + 안쪽 홈 + 손잡이."""
-    e = _edge(dx, dy, gw, gh)
-    if e == 0:
-        return 0.56
-    v = 0.91 + jit(0.03, dx, dy, 361)
-    if e == 2:
-        v = 0.79                                      # 판 안쪽 홈
-    if abs(dy - gh // 2) <= 1 and dx >= gw - 4:
-        v = 0.58                                      # 손잡이
-    return v
+    """칸막이·칸 문·문짝. 얇은 금속판 — 긴 축 방향으로 14도트마다 판 이음매 + 못.
+    가로면 위가, 세로면 왼쪽이 빛을 받는다. 두께 7도트 이상이면 판마다 움푹한 면."""
+    horiz = gw >= gh
+    u, v = (dx, dy) if horiz else (dy, dx)            # u: 긴 축, v: 두께 방향
+    ul, vl = (gw, gh) if horiz else (gh, gw)
+    seg = 14
+    nseg = max(1, ul // seg)
+    c, lu, sw = _cells(u, ul, nseg)
+    out = 0.88 + jit(0.03, c, 361)
+    if lu == 0 and c > 0:
+        return 0.64                                   # 판 이음매
+    if vl >= 5:
+        if v == 1:
+            out += 0.08                               # 빛받는 가장자리
+        elif v == vl - 2:
+            out -= 0.10
+        if vl >= 7 and 2 <= v <= vl - 3 and 2 <= lu <= sw - 3:
+            out -= 0.07                               # 움푹한 면
+            if v == 2 or lu == 2:
+                out -= 0.05
+        if vl >= 5 and v in (1, vl - 2) and lu in (1, sw - 2) and sw >= 6:
+            out = 0.56                                # 못
+    return out
 
 
 def o_cabinet(dx: int, dy: int, gw: int, gh: int) -> float:
-    """캐비닛·약품장·청소도구함. 문 두 짝 + 손잡이."""
-    e = _edge(dx, dy, gw, gh)
+    """캐비닛·복사기·청소도구함. 위 상판 + 문 짝(10도트마다) + 가운데 손잡이."""
+    top = max(2, gh // 6)
+    if dy <= top:
+        return 0.97 - (0.05 if dy == top else 0.0)    # 상판(위에서 본 면)
+    n = max(1, round(gw / 10))
+    c, lx, cw = _cells(dx, gw, n)
+    v = 0.86 + jit(0.03, c, 371)
+    if lx == 0 and c > 0:
+        return 0.50                                   # 문 사이 틈
+    bh = gh - top - 2
+    if cw >= 7 and bh >= 8 and 2 <= lx <= cw - 2 and top + 3 <= dy <= gh - 4:
+        # 문 안쪽 판 — 왼쪽·위가 밝고 오른쪽·아래가 어둡다
+        if lx == 2 or dy == top + 3:
+            v += 0.07
+        elif lx == cw - 2 or dy == gh - 4:
+            v -= 0.12
+    mid = top + (gh - top) // 2
+    if abs(dy - mid) <= 1 and (lx in (cw - 3,) if c % 2 == 0 and n > 1 else lx == 2 if n > 1 else lx == cw - 3):
+        return 0.42                                   # 손잡이 1x3(마주 보는 문 쪽)
+    return v
+
+
+def o_locker(dx: int, dy: int, gw: int, gh: int) -> float:
+    """사물함·금속장·냉장고. 문 짝 폭 6도트 고정 + 환기 슬릿 + 손잡이 — 폭이 늘면 짝이 는다."""
+    top = 2
+    if dy <= top:
+        return 0.96                                   # 위 모서리(윗면)
+    n = max(1, gw // 6)
+    c, lx, cw = _cells(dx, gw, n)
+    v = 0.86 + jit(0.04, c, 321)
+    if lx == 0 and c > 0:
+        return 0.52                                   # 문 사이
+    if 1 <= lx <= cw - 2:
+        # 환기 슬릿 — 위쪽 세 줄, 아래쪽 두 줄(2도트 간격)
+        if cw >= 4 and lx != 1 and ((top + 2 <= dy <= top + 6 and (dy - top) % 2 == 0)
+                                   or (gh - 8 <= dy <= gh - 4 and (dy - gh) % 2 == 0)):
+            return 0.58
+    if abs(dy - (gh * 11) // 20) <= 1 and lx == cw - 2 and cw >= 4:
+        return 0.42                                   # 손잡이 1x3
+    if lx == 1:
+        v += 0.05                                     # 문 왼쪽 빛
+    return v
+
+
+def o_shelf(dx: int, dy: int, gw: int, gh: int) -> float:
+    """선반. 단 높이 8도트 고정 — 단마다 판 + 위에 통·상자 실루엣. 높이가 늘면 단이 는다."""
+    if dx in (1, gw - 2):
+        return 0.70 + (0.08 if dx == 1 else 0.0)      # 옆 기둥
+    tier = 8
+    n = max(1, gh // tier)
+    t, ly, th = _cells(dy, gh, n)                     # 단 번호, 단 안 줄, 단 높이
+    if ly >= th - 2:
+        return 0.98 if ly == th - 2 else 0.60         # 선반 판(윗면 / 앞 그늘)
+    v = 0.78 + jit(0.02, dx, t, 331)                  # 안쪽 벽
+    # 물건 — 왼쪽부터 폭 2~5도트, 높이 3~5도트, 사이 0~2도트
+    x, k = 2, 0
+    while x < gw - 2:
+        w = 2 + int(rnd(t, k, 332) * 4)
+        h = 3 + int(rnd(t, k, 333) * 3)
+        gap = int(rnd(t, k, 334) * 3)
+        if rnd(t, k, 335) < 0.75 and x <= dx < x + w and ly >= th - 2 - h:
+            lit = 0.30 + 0.45 * rnd(t, k, 336)
+            if dx == x or ly == th - 2 - h:
+                lit += 0.18                           # 왼쪽·윗변 빛
+            elif dx == x + w - 1:
+                lit -= 0.10
+            return min(0.98, lit + 0.2)
+        x += w + gap
+        k += 1
+    return v
+
+
+def o_screen(dx: int, dy: int, gw: int, gh: int) -> float:
+    """모니터. 굵은 베젤 + 대각 반사가 있는 유리 + 아래 베젤 전원등."""
+    e = min(dx, dy, gw - 1 - dx, gh - 1 - dy)
     if e == 0:
-        return 0.54
-    v = 0.90 + jit(0.03, dx // 2, dy, 371)
-    if dx == gw // 2:
-        v = 0.62                                      # 문 사이
-    if abs(dy - gh // 2) <= 1 and dx in (gw // 2 - 2, gw // 2 + 2):
-        v = 0.56                                      # 손잡이
-    if dy == 1:
-        v += 0.06
+        return 0.40
+    if e <= 1 or dy >= gh - 3:
+        if dy == gh - 2 and abs(dx - gw + 4) < 1:
+            return 0.98                               # 전원등
+        return 0.52
+    v = 0.70 + jit(0.02, dx, dy, 351)
+    if 0 <= (dx + dy) % 11 <= 1:
+        v = 0.94                                      # 반사 띠(2도트)
     return v
 
 
 def o_bin(dx: int, dy: int, gw: int, gh: int) -> float:
-    """쓰레기통·양동이. 둥근 테와 안쪽 그늘."""
-    cx0, cy0 = (gw - 1) / 2.0, (gh - 1) / 2.0
-    r = (((dx - cx0) / (gw * 0.46)) ** 2 + ((dy - cy0) / (gh * 0.46)) ** 2) ** 0.5
+    """쓰레기통·양동이를 위에서 본 것. 윤곽 1도트 + 테 2도트(왼쪽 위가 밝다) + 어두운 안쪽 + 구겨진 종이."""
+    cx, cy = gw / 2.0, gh / 2.0
+    rx, ry = gw / 2.0 - 0.3, gh / 2.0 - 0.3
+    r = _r(dx, dy, cx, cy, rx, ry)
     if r > 1.0:
-        return 0.88                                   # 통 바깥(바닥이 비쳐 보이게)
-    if r > 0.80:
-        return 0.97                                   # 테두리 빛
-    return 0.62 + jit(0.05, dx, dy, 381)              # 통 안
+        if _r(dx - 1, dy - 1, cx, cy, rx, ry) <= 1.0:
+            return 0.62                               # 바닥에 닿는 그림자(오른쪽 아래)
+        return BG
+    edge = (1.0 - r) * min(rx, ry)                    # 둘레에서 안쪽으로 몇 도트
+    if edge < 1.0:
+        return 0.50                                   # 윤곽
+    lit = (cx - dx) / gw + (cy - dy) / gh             # 왼쪽 위로 갈수록 +
+    if edge < 3.0:
+        return 0.88 + 0.22 * lit                      # 테
+    if edge < 4.0 and gw >= 14:
+        return 0.62                                   # 테 안쪽 턱
+    v = 0.40 + jit(0.04, dx, dy, 381)                 # 통 안
+    if gw >= 14 and rnd(dx // 2, dy // 2, 382) > 0.82:
+        v = 0.66                                      # 구겨진 종이
+    return v
 
 
 def o_bed(dx: int, dy: int, gw: int, gh: int) -> float:
-    """간이침상. 매트리스 + 머리맡 베개."""
-    e = _edge(dx, dy, gw, gh)
-    if e == 0:
-        return 0.56
-    v = 0.90 + jit(0.04, dx, dy, 391)
-    if dy < gh // 4:
-        v = 0.99                                      # 베개
-    elif dy == gh // 4:
-        v = 0.66                                      # 베개 아래 그늘
+    """침대·소파. 왼쪽 머리맡: 틀 + 베개. 오른쪽: 이불(접힌 줄 + 주름). 긴 축이 가로다."""
+    if dx < 3:
+        return 0.58 + (0.10 if dx == 1 else 0.0)      # 머리판
+    if dy in (1, gh - 2):
+        return 0.66                                   # 옆 틀
+    pw = max(8, min(14, gw // 4))                     # 베개 폭
+    if dx < 3 + pw:
+        if dx == 3 + pw - 1:
+            return 0.62                               # 베개 그늘
+        edge = dy in (2, gh - 3) or dx == 3
+        v = 0.99 - 0.07 * edge
+        if abs(dy - gh / 2.0) < 1 and 5 <= dx < 3 + pw - 3:
+            v -= 0.06                                 # 베개 가운데 눌림
+        return v
+    fold = 3 + pw + 3
+    if dx == fold:
+        return 0.98                                   # 이불 접힌 위쪽
+    if dx == fold + 1:
+        return 0.62                                   # 접힘 그늘
+    if dx < fold:
+        return 0.86                                   # 시트
+    v = 0.80 + jit(0.02, dx, dy, 391)
+    if (dx + dy // 2) % 9 == 0 and 3 < dy < gh - 4:
+        v -= 0.10                                     # 주름
+    if dy in (2, gh - 3):
+        v -= 0.07                                     # 이불 가장자리
     return v
 
 
 def o_plant(dx: int, dy: int, gw: int, gh: int) -> float:
-    """화분. 아래 화분 + 위 잎 덩어리."""
-    cx0 = (gw - 1) / 2.0
-    if dy > gh * 0.62:
-        if abs(dx - cx0) > gw * 0.30:
-            return 0.90                               # 화분 바깥
-        return 0.80 + jit(0.04, dx, dy, 401)          # 화분
-    r = (((dx - cx0) / (gw * 0.42)) ** 2
-         + ((dy - gh * 0.34) / (gh * 0.32)) ** 2) ** 0.5
-    if r > 1.0:
-        return 0.90
-    return 0.62 + jit(0.12, dx, dy, 402)              # 잎
-
-
-def o_toilet(dx: int, dy: int, gw: int, gh: int) -> float:
-    """대변기. 위에서 본 물탱크 + 변기통."""
-    e = _edge(dx, dy, gw, gh)
-    if e == 0:
-        return 0.88                                   # 칸 바닥이 비쳐 보이게
-    if dy < gh * 0.26:
-        return 0.94 + jit(0.03, dx, dy, 421)          # 물탱크
-    cx0 = (gw - 1) / 2.0
-    r = (((dx - cx0) / (gw * 0.30)) ** 2
-         + ((dy - gh * 0.62) / (gh * 0.30)) ** 2) ** 0.5
-    if r > 1.0:
-        return 0.88                                   # 변기 바깥
-    if r > 0.72:
-        return 0.99                                   # 변기 테
-    return 0.60 + 0.14 * r                            # 물이 담긴 안쪽
+    """화분을 위에서 본 것. 가운데 화분 입구(흙) + 사방으로 뻗은 잎 여덟 장(잎맥이 밝다)."""
+    cx, cy = gw / 2.0, gh / 2.0
+    big = min(gw, gh) / 2.0 - 0.5
+    px, py = dx + 0.5 - cx, dy + 0.5 - cy
+    rr = (px * px + py * py) ** 0.5
+    if rr < 1.7:
+        return 0.40 if rr > 0.9 else 0.36             # 흙
+    best = None
+    for k in range(7):
+        ang = (k + 0.5) * 3.14159265 * 2 / 7 + 0.2 * (rnd(k, 401) - 0.5)
+        ux, uy = math.cos(ang), math.sin(ang)
+        a = px * ux + py * uy                         # 잎을 따라
+        p = -px * uy + py * ux                        # 잎에 수직
+        ln = big * (0.78 + 0.22 * rnd(k, 402))
+        if a < 1.2 or a > ln:
+            continue
+        t = (a - 1.2) / (ln - 1.2)
+        hw = 0.6 + 2.4 * math.sin(3.14159265 * min(1.0, t * 1.15)) * (big / 5.5)
+        if abs(p) <= hw:
+            lit = 0.5 * (-ux - uy)                    # 왼쪽 위를 향한 잎이 밝다
+            v = 0.50 + 0.16 * lit + 0.04 * t
+            if abs(p) < 0.6:
+                v += 0.20                             # 잎맥
+            if abs(p) > hw - 0.7:
+                v -= 0.10
+            if best is None or a > best[0]:
+                best = (a, v)
+    if best is not None:
+        return best[1]
+    return 0.94 if rr > big * 0.85 else 0.62
 
 
 def o_rack(dx: int, dy: int, gw: int, gh: int) -> float:
-    """서버랙. 가로 슬롯이 층층이 + 표시등."""
-    e = _edge(dx, dy, gw, gh)
-    if e == 0:
-        return 0.52
-    v = 0.87 + jit(0.03, dx, dy, 411)
-    if dy % 3 == 0:
-        v = 0.60                                      # 슬롯 사이
-    elif dy % 3 == 1 and dx > gw - 5:
-        v = 0.97                                      # 표시등
+    """서버랙. 옆 레일 + 유닛(높이 4도트)이 층층이 — 통풍 슬릿·드라이브 칸·표시등."""
+    if dx in (1, gw - 2):
+        return 0.58                                   # 레일
+    u = (dy - 1) // 4
+    ly = (dy - 1) % 4
+    if ly == 3:
+        return 0.50                                   # 유닛 사이
+    kind = int(rnd(u, 421) * 3)
+    v = 0.86 + jit(0.03, u, 422)
+    if ly == 0:
+        v += 0.06
+    if kind == 0:                                     # 통풍 슬릿
+        if 3 <= dx <= gw - 9 and dx % 2 == 0 and ly in (1, 2):
+            v = 0.60
+    elif kind == 1:                                   # 드라이브 칸
+        if 3 <= dx <= gw - 9 and (dx - 3) % 4 != 3 and ly in (1, 2) and dx % 4 != 2:
+            v = 0.66
+    if dx in (gw - 5, gw - 4, gw - 7) and ly == 1:
+        if rnd(u, dx, 423) > 0.35:
+            return 0.99                               # 표시등
+    if dx == 3 and ly == 1:
+        return 0.50                                   # 손잡이
     return v
 
 
 def o_easel(dx: int, dy: int, gw: int, gh: int) -> float:
-    """이젤(#405). 위에서 보면 **비스듬히 세운 화판** + 앞으로 뻗은 다리 셋이다.
-
-    책상(`o_desk`)으로 대신하면 미술실이 그냥 교실이 된다 — 이젤은 실루엣이
-    책상과 완전히 다른 물건이라 그림이 따로 있어야 한다.
-    """
-    e = _edge(dx, dy, gw, gh)
-    if e == 0:
-        return 0.50
-    cx0 = (gw - 1) / 2.0
-    board_h = int(gh * 0.62)
-    if dy < board_h:
-        # 화판 — 가장자리에 나무 테, 안쪽은 밝은 캔버스 천
-        if abs(dx - cx0) > gw * 0.40 or dy < 2:
-            return 0.72 + jit(0.04, dx, dy, 521)      # 나무 테
-        v = 0.95 + jit(0.03, dx, dy, 522)             # 캔버스
-        if rnd(dx // 3, dy // 3, 523) > 0.86:
-            v -= 0.22                                 # 그리다 만 자국
+    """이젤(#405). 비스듬히 세운 화판(나무 테 + 밝은 캔버스 + 붓 자국) + 벌어진 다리 셋.
+    책상으로 대신하면 미술실이 그냥 교실로 읽힌다 — 실루엣이 달라야 한다."""
+    cx = gw / 2.0
+    bw = max(8, (gw * 7) // 10)
+    bx0, bx1 = int(cx - bw / 2.0), int(cx + bw / 2.0)
+    bh = max(8, (gh * 11) // 20)
+    if bx0 <= dx < bx1 and 1 <= dy <= bh:
+        if dx in (bx0, bx1 - 1) or dy in (1, bh):
+            return 0.62 if dx != bx0 and dy != 1 else 0.78   # 나무 테(왼쪽·위가 밝다)
+        v = 0.97
+        if dy == bh - 1 or dx == bx1 - 2:
+            v = 0.84                                  # 화판 안쪽 그늘
+        # 붓 자국 — 가로로 긴 토막 몇 개
+        if rnd(dx // 4, dy // 3, 523) > 0.80 and 2 < dy < bh - 2:
+            v = 0.62 + 0.2 * rnd(dx // 4, dy // 3, 524)
         return v
-    # 다리 셋 — 가운데 하나가 뒤로, 양옆 둘이 앞으로 벌어진다
-    t = (dy - board_h) / max(1.0, gh - board_h)
-    spread = gw * (0.10 + 0.30 * t)
-    for off in (-spread, 0.0, spread):
-        if abs(dx - cx0 - off) < 1.2:
-            return 0.66 + jit(0.05, dx, dy, 524)
-    return 0.93                                       # 다리 사이 — 바닥이 비친다
+    if dy == bh + 1 and bx0 + 1 <= dx < bx1 - 1:
+        return 0.50                                   # 화판 아래 받침대 그늘
+    # 다리 셋 — 양옆 둘은 아래로 벌어지고 가운데 하나는 뒤쪽에서 곧게
+    t = (dy - bh) / max(1.0, gh - 2 - bh)
+    if dy > bh and dy < gh - 1:
+        spread = cx * (0.35 + 0.55 * t) - 1
+        for off in (-spread, spread):
+            if abs(dx + 0.5 - cx - off) < 1.1:
+                return 0.50 if dx + 0.5 - cx - off > 0 else 0.76
+        if abs(dx + 0.5 - cx) < 1.0 and dy < gh - 5:
+            return 0.58
+    if dy >= gh - 2:
+        for off in (-cx * 0.9 + 1, cx * 0.9 - 1):
+            if abs(dx + 0.5 - cx - off) < 2.0:
+                return 0.46                           # 발끝
+    return BG
 
 
 def o_bust(dx: int, dy: int, gw: int, gh: int) -> float:
-    """석고상(#405). 네모난 받침 위에 둥근 머리. 미술실에서 가장 알아보기 쉬운 물건."""
-    e = _edge(dx, dy, gw, gh)
-    if e == 0:
-        return 0.55
-    cx0 = (gw - 1) / 2.0
-    if dy > gh * 0.70:
-        if abs(dx - cx0) > gw * 0.34:
-            return 0.90                               # 받침 바깥
-        return 0.74 + jit(0.03, dx, dy, 531)          # 받침
-    r = (((dx - cx0) / (gw * 0.34)) ** 2
-         + ((dy - gh * 0.36) / (gh * 0.34)) ** 2) ** 0.5
-    if r > 1.0:
-        return 0.90
-    # 왼쪽 위에서 빛을 받는 흰 석고 — 오른쪽 아래로 갈수록 어둡다
-    return 1.06 - 0.30 * r - 0.10 * ((dx - cx0) / gw + (dy / gh))
+    """석고상(#405). 받침 위에 어깨 + 둥근 머리. 왼쪽 위에서 빛을 받는 흰 석고.
+    폭 20도트마다 하나씩 — 큰 정물대에는 여러 점이 선다."""
+    n = max(1, gw // 20)
+    c, lx, cw = _cells(dx, gw, n)
+    ucx = c * gw / n + cw / 2.0
+    ph = max(3, min(6, gh // 4))                      # 받침 높이
+    if dy >= gh - 1 - ph:
+        if abs(dx + 0.5 - ucx) > min(cw / 2.0 - 1, 9):
+            return BG
+        top = dy == gh - 1 - ph
+        return 0.90 if top else 0.60 + 0.08 * (dy == gh - 2 - ph) * 0 - 0.02 * (dy - gh + ph)
+    ground = gh - 1 - ph
+    hr = min(cw * 0.30, ground * 0.30, 6.5)           # 머리 반지름
+    hcy = ground * 0.40
+    shy = hcy + hr * 1.0                              # 어깨 중심
+    r_head = _r(dx, dy, ucx, hcy, hr, hr * 1.15)
+    r_sh = _r(dx, dy, ucx, shy + hr * 0.9, min(cw * 0.36, hr * 2.0), hr * 1.05)
+    if r_head < 1.0:
+        lit = (ucx - dx) / (hr * 2) + (hcy - dy) / (hr * 2)
+        v = 0.92 - 0.30 * r_head ** 2 + 0.16 * lit
+        if hr >= 4:
+            if abs(abs(dx + 0.5 - ucx) - hr * 0.42) < 0.8 and abs(dy + 0.5 - hcy - hr * 0.1) < 0.8:
+                v -= 0.38                             # 눈 구멍
+            if abs(dx + 0.5 - ucx) < 0.6 and abs(dy + 0.5 - hcy - hr * 0.5) < 1.0:
+                v += 0.10                             # 코
+        return v
+    if r_head < 1.15:
+        return 0.50                                   # 머리 윤곽
+    if r_sh < 1.0 and dy > hcy + hr * 0.7:
+        lit = (ucx - dx) / (hr * 3) + (hcy - dy) / (hr * 4)
+        return 0.84 - 0.24 * r_sh ** 2 + 0.12 * lit
+    if r_sh < 1.12 and dy > hcy + hr * 0.7:
+        return 0.50
+    return BG
 
 
 def o_canvas(dx: int, dy: int, gw: int, gh: int) -> float:
-    """세워 둔 캔버스 묶음(#405). 벽에 기대 놓은 그림들 — 세로 줄무늬로 읽힌다."""
-    e = _edge(dx, dy, gw, gh)
-    if e == 0:
-        return 0.52
-    slot = dx // max(2, gw // 6)
-    v = 0.92 + jit(0.06, slot, 0, 541)                # 캔버스마다 다른 흰색
-    if dx % max(2, gw // 6) == 0:
-        v = 0.58                                      # 캔버스 사이 틈
-    if dy < 2:
-        v = 0.70                                      # 위쪽 나무 틀
+    """세워 둔 캔버스 묶음(#405). 벽에 기댄 그림들 — 폭이 제각각(5~9도트), 위는 나무 틀,
+    톤이 다르고 몇 장엔 그림(수평선·덩어리). 깊이가 깊으면 줄이 는다(줄 높이 12도트)."""
+    rowh = 12 if gh > 14 else gh
+    nr = max(1, gh // rowh)
+    r, ly, rh = _cells(dy, gh, nr)
+    # 이 줄에서 dx가 속한 캔버스를 찾는다
+    x, k = 0, 0
+    while True:
+        w = 5 + int(rnd(r, k, 541) * 5)
+        if x + w > gw - 3:
+            w = gw - x                                # 마지막 캔버스가 남은 폭을 먹는다
+        if dx < x + w:
+            break
+        x += w
+        k += 1
+    lx = dx - x
+    if lx == 0 and k > 0:
+        return 0.50                                   # 캔버스 사이 틈
+    if ly == 0 and r > 0:
+        return 0.55                                   # 줄 사이 그늘
+    if ly <= 1:
+        return 0.62 + 0.10 * (ly == 1)                # 위쪽 나무 틀
+    if ly >= rh - 1 and rh > 4:
+        return 0.54                                   # 바닥 그늘
+    v = 0.92 + jit(0.08, r, k, 542)                   # 캔버스 천 — 장마다 다른 흰색
+    if rh >= 8 and w >= 6:
+        kind = int(rnd(r, k, 543) * 4)
+        hy = 2 + int(rnd(r, k, 544) * (rh - 6))
+        if kind == 0 and ly == hy + 2 and 1 <= lx < w - 1:
+            v -= 0.34                                 # 수평선
+        elif kind == 1 and ((lx - w / 2.0) ** 2 + (ly - rh / 2.0) ** 2) < (w / 3.0) ** 2:
+            v -= 0.30                                 # 덩어리 그림
+        elif kind == 2 and ly > rh // 2 and 1 <= lx < w - 1:
+            v -= 0.18                                 # 아래 절반 칠
+    if lx == 1:
+        v += 0.05
     return v
 
 
-OBJ = 32            # 오브젝트 그림 한 변. 재질과 같은 32라 도트 크기가 어긋나지 않는다.
+# ── 운동장 오브젝트(#487) ────────────────────────────────────────
+# 실내 집기 그림으로 대신하면 나무가 선반이 되고 골대가 사물함이 된다.
+
+def o_tree(dx: int, dy: int, gw: int, gh: int) -> float:
+    """화단 나무. 위에서 본 둥근 수관 — 7도트쯤 되는 잎 덩어리가 뭉쳤고, 덩어리마다
+    왼쪽 위가 밝고 덩어리 사이 틈이 어둡다. 수관 전체는 왼쪽 위가 밝고 가장자리가 어둡다.
+
+    폴리곤이 팔각형이라(#736) 원 밖은 팔각형 귀퉁이 작은 조각만 남는다 — 그 조각도
+    가장자리 잎과 같은 톤으로 칠한다(바깥이 밝으면 잔디밭에 검은 원이 박힌 것 같다)."""
+    cell = 7
+    best = (9.0, 9.0, 0.0, 0.0)
+    gx, gy = dx // cell, dy // cell
+    cand = []
+    for oy in (-1, 0, 1):
+        for ox in (-1, 0, 1):
+            kx, ky = gx + ox, gy + oy
+            px = (kx + 0.15 + 0.7 * rnd(kx, ky, 431)) * cell
+            py = (ky + 0.15 + 0.7 * rnd(kx, ky, 432)) * cell
+            cand.append((((dx + 0.5 - px) ** 2 + (dy + 0.5 - py) ** 2) ** 0.5, px, py, kx, ky))
+    cand.sort()
+    d1, px, py, kx, ky = cand[0]
+    d2 = cand[1][0]
+    cx0, cy0 = gw / 2.0, gh / 2.0
+    r = _r(dx, dy, cx0, cy0, gw * 0.5, gh * 0.5)
+    tone = 0.80 + jit(0.16, kx, ky, 433)              # 덩어리마다 다른 초록
+    lit = ((px - dx) + (py - dy)) / 9.0               # 덩어리 안에서 왼쪽 위가 밝다
+    v = tone + 0.16 * lit - 0.10 * (d1 / 4.5)
+    if d2 - d1 < 1.1:
+        v -= 0.20                                     # 덩어리 사이 틈
+    v += 0.14 * ((cx0 - dx) / gw + (cy0 - dy) / gh)   # 수관 전체 빛
+    v -= 0.30 * max(0.0, min(1.0, (r - 0.62) / 0.4))  # 가장자리 그늘
+    return v
+
+
+def o_goal(dx: int, dy: int, gw: int, gh: int) -> float:
+    """축구 골대를 위에서 본 것. 흰 철제 틀(2도트 굵기, 왼쪽 위가 밝다) + 그물(3도트 마름모 코)
+    + 네 귀퉁이 기둥 머리. 그물 사이로 뒤가 비친다."""
+    e = min(dx, dy, gw - 1 - dx, gh - 1 - dy)
+    if e <= 1:
+        if (dx < 4 or dx >= gw - 4) and (dy < 4 or dy >= gh - 4):
+            return 0.99 if (dx + dy) % 2 == 0 else 0.90   # 기둥 머리
+        return 0.99 if (dx == e or dy == e) else 0.78
+    if e == 2:
+        return 0.46                                   # 틀 안쪽 그늘
+    if (dx + dy) % 3 == 0 or (dx - dy) % 3 == 0:
+        return 0.86 - (0.10 if dx > gw // 2 else 0.0) # 그물코
+    return 0.50 + jit(0.04, dx, dy, 441)              # 그물 사이
+
+
+def o_stand(dx: int, dy: int, gw: int, gh: int) -> float:
+    """관람석. 콘크리트 단 — 단 높이 4도트: 윗면 2줄(밝음) + 앞면 2줄(어둠). 앞면에 받침 기둥,
+    윗면에 널 이음매·볼트."""
+    tier = 4
+    ly = dy % tier
+    if ly <= 1:
+        v = 0.94 if ly == 0 else 0.88
+        if dx % 12 == 5:
+            v -= 0.14                                 # 널 이음매
+        if dx % 12 == 6 and ly == 1:
+            v -= 0.10
+        if dx % 24 in (2, 3) and ly == 0:
+            v -= 0.0
+        return v + jit(0.03, dx, dy, 451)
+    v = 0.58 + jit(0.03, dx // 3, dy, 452)            # 앞면
+    if dx % 30 < 2:
+        v = 0.40                                      # 받침 기둥
+    if ly == 3:
+        v -= 0.06
+    return v
+
+
+def o_podium(dx: int, dy: int, gw: int, gh: int) -> float:
+    """조회대. 뒤: 난간(기둥 + 가로대) / 가운데: 콘크리트 단 상판(20도트 판 이음매) /
+    앞: 가운데 계단 + 양옆 앞면(벽돌 줄눈)."""
+    rail = 6
+    front = max(8, gh // 5)
+    if dy < rail:
+        if dy == 1:
+            return 0.98                               # 난간 윗대
+        if dx % 8 in (0, 1):
+            return 0.52                               # 난간 기둥
+        if dy == 3:
+            return 0.86                               # 가로대
+        return 0.50 + jit(0.04, dx, dy, 461)          # 난간 뒤 그늘
+    if dy >= gh - front:
+        ly = dy - (gh - front)
+        sx0, sx1 = int(gw * 0.34), int(gw * 0.66)
+        if sx0 <= dx < sx1:                           # 계단
+            st = ly // 3
+            return (0.96 if ly % 3 == 0 else 0.90 if ly % 3 == 1 else 0.56) - 0.0 * st
+        if dx in (sx0 - 1, sx1):
+            return 0.50                               # 계단 옆 테두리
+        v = 0.60 + jit(0.03, dx, dy, 462)             # 앞면
+        if (dy % 4 == 0) or ((dx + (dy // 4) * 5) % 10 == 0):
+            v -= 0.12                                 # 줄눈
+        return v
+    v = 0.88 + jit(0.03, dx, dy, 463) + 0.04 * ((gw - dx) / gw) * 0
+    if dx % 20 == 0 or (dy - rail) % 20 == 0:
+        v -= 0.16                                     # 판 이음매
+    if rnd(dx, dy, 464) > 0.985:
+        v -= 0.18                                     # 얼룩·균열 점
+    if dy == rail:
+        v = 0.64                                      # 난간 밑 그늘
+    return v
+
+
+def o_bench(dx: int, dy: int, gw: int, gh: int) -> float:
+    """운동장 벤치(#736). 길이 방향 나무 살(폭 5도트 안팎, 결이 길다) + 살 사이 틈(아래 흙 그늘)
+    + 양 끝 가까이 철제 받침(틈에 비친다)과 볼트."""
+    n = max(1, (gh + 1) // 6)
+    s, ly, sh = _cells(dy, gh, n)
+    if ly == 0 and s > 0:
+        return 0.34                                   # 살 사이 틈
+    if dx in (7, 8, gw - 9, gw - 8) and (ly == 0 or ly == sh - 1):
+        return 0.60                                   # 틈으로 보이는 받침
+    v = 0.86 + jit(0.04, s, 471) + _streak(dx, dy, 472, length=14, chance=0.35, dim=0.08)
+    if dx in (7, 8, gw - 9, gw - 8):
+        v = 0.62 + (0.06 if dx in (7, gw - 9) else 0.0)  # 받침이 살 위로 비친다
+        if ly == sh // 2 and dx in (7, gw - 9):
+            v = 0.40                                  # 볼트
+        return v
+    if dx <= 1 or dx >= gw - 2:
+        v -= 0.10                                     # 살 끝(마구리)
+    if ly == 1 or (s == 0 and ly == 0):
+        v += 0.08                                     # 살 윗모서리
+    return v
+
+
+# 자전거 줄(#736): (앞 줄, 끝 줄, 반폭 px) — 16분율. 폭이 줄마다 달라야 칼·십자가가
+# 아니라 자전거로 읽힌다. `gen_floors._bike_shape`가 이 표로 윤곽을 낸다.
+BIKE_ROWS = ((0, 2, 2.5), (2, 4, 11), (4, 8, 3), (8, 10, 5), (10, 12, 3), (12, 16, 2.5))
+
+
+def o_bike(dx: int, dy: int, gw: int, gh: int) -> float:
+    """세워 둔 자전거를 위에서 본 것(#736). 앞이 위. 폴리곤이 윤곽(`BIKE_ROWS`)이라 그 밖의
+    칸은 안 보인다 — 밝게 둔다(그림 평균을 MEAN에 맞추므로 안 보이는 칸이 어두우면 타이어가
+    회색으로 뜬다). 줄마다 부품: 앞바퀴(타이어 + 살) / 핸들(손잡이 + 쇠 + 스템) / 프레임 /
+    안장 / 프레임 / 뒷바퀴."""
+    cx = gw / 2.0
+    off = abs(dx + 0.5 - cx)
+    row = dy * 16.0 / gh
+    hw = 0.0
+    for r0, r1, w in BIKE_ROWS:
+        if r0 <= row < r1:
+            hw = w / DOT
+            break
+    if off > hw + 0.6:
+        return 0.96                                   # 폴리곤 밖(안 보인다)
+    left = dx + 0.5 < cx
+    if row < 2 or row >= 12:                          # 바퀴
+        if row < 0.35 or row >= 15.65:
+            return 0.22                               # 타이어 끝
+        if off < 0.5 and 2 * (dy % 3) < 4:
+            return 0.80                               # 바퀴 살·림
+        if off > hw - 0.7:
+            return 0.36 if left else 0.26             # 타이어 옆
+        return 0.50 + 0.1 * ((dy // 2) % 2)           # 림 위 타이어 홈
+    if row < 4:                                       # 핸들
+        if off > hw - 2.0:
+            return 0.30                               # 손잡이 고무
+        if dy % 2 == 0 and off < 1.0:
+            return 0.60                               # 스템
+        return 0.94 if not left else 0.99             # 핸들 바
+    if row < 8 or (10 <= row < 12):                   # 프레임
+        if off < 0.7:
+            return 0.99 if left else 0.80             # 도장된 프레임 — 왼쪽이 밝다
+        return 0.96 if left else 0.70
+    # 안장
+    if off < 1.0 and dy % 3 == 1 and row > 8.7:
+        return 0.55
+    return 0.62 if not left else 0.46 + 0.14 * (off < 1.4)
+
+
+def o_pole(dx: int, dy: int, gw: int, gh: int) -> float:
+    """가로등·게양대 기둥을 위에서 본 것(#736). 둥근 쇠기둥 머리: 바깥 받침 고리 + 안쪽
+    기둥(왼쪽 위가 밝다) + 반사광. 폴리곤이 팔각형이라 원 밖 조각은 작다."""
+    cx, cy = gw / 2.0, gh / 2.0
+    r = _r(dx, dy, cx, cy, gw / 2.0, gh / 2.0)
+    if r > 1.0:
+        return 0.80                                   # 팔각형 귀퉁이 조각
+    if r > 0.86:
+        return 0.42                                   # 윤곽
+    lit = (cx - dx) / gw + (cy - dy) / gh
+    if r > 0.62:
+        return 0.70 + 0.30 * lit                      # 받침 고리
+    v = 0.84 + 0.50 * lit - 0.18 * r
+    if _r(dx, dy, cx - gw * 0.14, cy - gh * 0.14, 1.2, 1.2) < 1.0:
+        v += 0.30                                     # 반사광
+    return v
+
 
 def solid_obj(fn):
-    """오브젝트 그림에 **높이**를 준다(#289).
+    """오브젝트 그림에 **높이**를 준다(#289, 도트 단위 #910).
 
-    여태 집기는 `_edge()`가 사방 1도트를 똑같이 어둡게 칠할 뿐이었다 — 어느
-    쪽이 위인지 알 수 없어 위에서 눌러 붙인 스티커로 보였다. 벽에 통한
-    방법(윗변 하이라이트 / 앞면 / 바닥에 닿는 그림자, #268·#271)을 **그림 안으로**
-    옮긴다. 폴리곤을 안 늘리므로 노드는 하나도 안 는다.
+    윤곽 1도트(어둡다) / 윗변 안쪽 하이라이트 1도트 / 왼쪽 안쪽 빛 / 오른쪽 안쪽과 아랫변
+    안쪽 그늘 1도트 — 빛이 왼쪽 위에서 온다. 앞면(서랍·문)은 각 무늬 함수가 그린다.
+    폴리곤을 안 늘리므로 노드는 하나도 안 는다. 그림자가 물건 **바깥**으로 못 나가므로
+    드리운 그림자가 아니라 앞면과 접지 그늘이 된다.
 
-    집기마다 그림자 폴리곤을 따로 내는 방법도 있지만 층당 600개가 늘어
-    노드 예산(3300)을 넘긴다. 그림 안에 넣으면 공짜다 — 대신 그림자가 물건
-    **바깥**으로 못 나가므로, 드리운 그림자가 아니라 앞면과 접지 그늘이 된다.
-    탑다운에서 남쪽을 보고 있으니 그게 실제로 보이는 면이기도 하다.
+    두께가 4도트 이하인 얇은 물건(칸막이)은 윤곽을 따로 두지 않고 긴 변만 어둡게 한다.
     """
     def wrapped(dx: int, dy: int, gw: int, gh: int) -> float:
         v = fn(dx, dy, gw, gh)
-        face = max(2, gh // 5)                        # 앞면 높이
-        if dy == 0:
-            v *= 1.22                                 # 윗변 — 빛을 받는 모서리
-        elif dy == 1:
-            v *= 1.08
-        elif dy >= gh - face:
-            k = (dy - (gh - face)) / max(1, face - 1)  # 아래로 갈수록 어둡다
-            v *= 0.78 - 0.34 * k                      # 앞면 → 접지 그늘
-        if dx == gw - 1:
-            v *= 0.70                                 # 오른쪽 옆면
-        elif dx == gw - 2:
+        thin = min(gw, gh) <= 4
+        on_edge = dx == 0 or dy == 0 or dx == gw - 1 or dy == gh - 1
+        if thin:
+            if (gw >= gh and (dy == 0 or dy == gh - 1)) or (gw < gh and (dx == 0 or dx == gw - 1)):
+                return v * 0.72
+            return v
+        if on_edge:
+            return v * 0.50
+        if dy == 1:
+            v *= 1.14
+        elif dx == 1:
+            v *= 1.06
+        if dx == gw - 2:
+            v *= 0.88
+        if dy == gh - 2:
             v *= 0.86
-        elif dx == 0:
-            v *= 0.94
         return v
     wrapped.__name__ = fn.__name__
     wrapped.__doc__ = fn.__doc__
     return wrapped
+
+
+OBJECTS = {
+    "obj_desk": solid_obj(o_desk),
+    "obj_chair": solid_obj(o_chair),
+    "obj_locker": solid_obj(o_locker),
+    "obj_shelf": solid_obj(o_shelf),
+    "obj_sink": solid_obj(o_sink),
+    "obj_screen": o_screen,
+    "obj_panel": solid_obj(o_panel),
+    "obj_cabinet": solid_obj(o_cabinet),
+    "obj_bin": o_bin,            # 둥근 통 — 네모 윤곽을 두르면 상자가 된다
+    "obj_bed": solid_obj(o_bed),
+    "obj_plant": o_plant,
+    "obj_rack": solid_obj(o_rack),
+    "obj_toilet": o_toilet,
+    # 미술실 전용(#405) — 책상·선반으로 대신하면 미술실이 그냥 교실이 된다.
+    "obj_easel": o_easel,
+    "obj_bust": o_bust,
+    "obj_canvas": solid_obj(o_canvas),
+    # 운동장 전용(#487)
+    "obj_tree": o_tree,          # 팔각형 수관
+    "obj_goal": o_goal,
+    "obj_stand": solid_obj(o_stand),
+    "obj_podium": solid_obj(o_podium),
+    # 운동장 전용(#736) — 벤치가 선반, 자전거가 사물함 그림을 빌려 썼다.
+    "obj_bench": solid_obj(o_bench),
+    "obj_bike": o_bike,          # 위에서 본 얇은 물건이라 앞면·옆면이 없다
+    "obj_pole": o_pole,          # 둥근 머리 — 네모 앞면을 얹으면 상자가 된다
+}
+
+# 자체 검사에 쓰는 대표 크기(px) — 지금 층 씬에서 실제로 쓰이는 크기 + 작은 것/긴 것.
+# 파일은 안 쓴다(진짜 크기는 gen_floors가 정한다). 새 크기가 생겨 규약(평균 휘도·명암)을
+# 못 지키면 gen_floors가 굽다가 멈춘다.
+CHECK_SIZES = {
+    "obj_desk": [(16, 16), (50, 50), (140, 38), (270, 70)],
+    "obj_chair": [(22, 22), (24, 14), (32, 32)],
+    "obj_sink": [(22, 26), (28, 24), (196, 64)],
+    "obj_toilet": [(36, 38)],
+    "obj_panel": [(6, 32), (8, 48), (44, 6), (110, 16), (264, 26), (8, 364)],
+    "obj_cabinet": [(30, 38), (52, 42)],
+    "obj_locker": [(28, 52), (48, 48)],
+    "obj_shelf": [(42, 40), (60, 140), (90, 32), (90, 60)],
+    "obj_bin": [(18, 20), (40, 40)],
+    "obj_bed": [(104, 38)],
+    "obj_plant": [(26, 26)],
+    "obj_screen": [(24, 20), (40, 30)],
+    "obj_rack": [(60, 70)],
+    "obj_easel": [(54, 66)],
+    "obj_bust": [(30, 34), (72, 60)],
+    "obj_canvas": [(84, 12), (90, 60), (196, 56)],
+    "obj_tree": [(96, 96)],
+    "obj_bench": [(130, 34)],
+    "obj_bike": [(30, 88)],
+    "obj_goal": [(50, 260)],
+    "obj_stand": [(400, 32)],
+    "obj_podium": [(320, 100)],
+    "obj_pole": [(22, 22)],
+}
+
+
+def bake_object(stem: str, w: int, h: int) -> bytes:
+    """집기 그림 하나를 w x h px(짝수)로 구워 PNG 바이트로 준다. 규약 검사를 겸한다(#910)."""
+    if w % DOT or h % DOT:
+        raise SystemExit(f"{stem}: {w}x{h}는 DOT {DOT}로 나뉘지 않는다")
+    px = bake(OBJECTS[stem], w, h)
+    name = f"{stem}_{w}x{h}"
+    _check_mean(name, px)
+    _check_contrast(name, px)
+    rgba = upscale(px, w, h)
+    _check_dot_grid(name, rgba, w, h)
+    return png_bytes(w, h, rgba)
+
+
+def check_objects() -> None:
+    """모든 집기 그림을 대표 크기로 구워 규약을 본다(파일은 안 쓴다)."""
+    for stem in sorted(OBJECTS):
+        if stem not in CHECK_SIZES:
+            raise SystemExit(f"{stem}: CHECK_SIZES에 대표 크기가 없다")
+        for w, h in CHECK_SIZES[stem]:
+            bake_object(stem, w, h)
+
+
 
 
 # ── 운동장 재질(#487) ────────────────────────────────────────────
@@ -714,153 +1213,6 @@ def p_paving(dx: int, dy: int, gw: int, gh: int) -> float:
     return v
 
 
-# ── 운동장 오브젝트(#487) ────────────────────────────────────────
-# 실내 집기 그림으로 대신하면 나무가 선반이 되고 골대가 사물함이 된다.
-
-def o_tree(dx: int, dy: int, gw: int, gh: int) -> float:
-    """화단 나무. 위에서 본 둥근 수관 — 잎 덩어리가 뭉쳐 있다."""
-    # 수관이 **밝고** 바깥이 어둡다. 화분(o_plant)은 반대인데, 저쪽은 밝은
-    # 실내 바닥 위에 놓이는 물건이고 나무는 캄캄한 흙 위에 선 덩어리다 —
-    # 바깥을 밝히면 사각형 잔디밭 한가운데 검은 원이 있는 것처럼 보인다.
-    #
-    # 폴리곤이 팔각형이라(#736) 원 밖은 팔각형 귀퉁이 작은 조각만 남는다 —
-    # 그 조각을 가장자리 잎과 같은 톤으로 칠해야 귀퉁이가 안 튄다.
-    cx0, cy0 = (gw - 1) / 2.0, (gh - 1) / 2.0
-    r = (((dx - cx0) / (gw * 0.48)) ** 2 + ((dy - cy0) / (gh * 0.48)) ** 2) ** 0.5
-    if r > 1.0:
-        return 0.62 + jit(0.08, dx, dy, 433)          # 수관 밖 — 그늘진 잎
-    v = 0.88 + jit(0.14, dx // 2, dy // 2, 431)       # 잎 덩어리
-    v += jit(0.07, dx, dy, 432)
-    # 빛은 위왼쪽에서 — 잎 덩어리 위쪽이 밝고 아래오른쪽이 그늘이다.
-    v += 0.10 * ((cx0 - dx) / gw + (cy0 - dy) / gh)
-    if r > 0.86:
-        v -= 0.16                                     # 가장자리 잎이 어둡다
-    return v
-
-
-def o_goal(dx: int, dy: int, gw: int, gh: int) -> float:
-    """축구 골대. 흰 철제 틀 + 그물(뒤가 비친다)."""
-    if _edge(dx, dy, gw, gh) == 0:
-        return 0.99                                   # 틀
-    if (dx + dy) % 4 == 0 or (dx - dy) % 4 == 0:
-        return 0.86                                   # 그물코
-    return 0.58 + jit(0.05, dx, dy, 441)              # 그물 사이
-
-
-def o_stand(dx: int, dy: int, gw: int, gh: int) -> float:
-    """관람석. 콘크리트 단이 가로로 쌓인다."""
-    step = max(2, gh // 3)
-    v = 0.80 + 0.05 * ((dy // step) % 2)
-    if dy % step == 0:
-        v = 0.97                                      # 단 윗면 모서리
-    return v + jit(0.04, dx, dy, 451)
-
-
-def o_podium(dx: int, dy: int, gw: int, gh: int) -> float:
-    """조회대. 뒤쪽 난간 / 단 상판 / 앞 계단."""
-    if dy < gh * 0.30:
-        return 0.93 + jit(0.03, dx, dy, 461)          # 난간
-    if dy > gh * 0.78:
-        return 0.72 + jit(0.04, dx, dy, 462)          # 앞 계단
-    return 0.85 + jit(0.05, dx, dy, 463)              # 상판
-
-
-def o_bench(dx: int, dy: int, gw: int, gh: int) -> float:
-    """운동장 벤치(#736). 길이 방향 나무 살 셋 + 양 끝 받침.
-
-    130x34에 늘어나므로 가로 한 도트가 8px, 세로 한 도트가 2px쯤이다 —
-    살 사이 틈(1도트)이 2px 줄로 남는다. 실내 선반 그림(`obj_shelf`)을 쓰던
-    때는 책 칸이 세로로 서서 책장이 바닥에 누운 것으로 보였다.
-    """
-    slat = dy * 3 // gh                               # 0·1·2번 살
-    top = slat * gh // 3
-    if dy == top and slat > 0:
-        return 0.34                                   # 살 사이 틈 — 아래 흙 그늘
-    if dx in (1, gw - 2):
-        return 0.66 + jit(0.04, dx, dy, 472)          # 받침이 살 위로 비친다
-    v = 0.86 + jit(0.06, dx, slat, 471)               # 살마다 나뭇결 톤
-    v += jit(0.05, dx, dy, 473)
-    if dy == top + 1 or (slat == 0 and dy == 0):
-        v += 0.08                                     # 살 윗모서리
-    return v
-
-
-def o_bike(dx: int, dy: int, gw: int, gh: int) -> float:
-    """세워 둔 자전거를 위에서 본 것(#736). 앞이 위.
-
-    폴리곤이 자전거 윤곽(`gen_floors._bike_shape`: 앞바퀴 / 핸들 / 프레임 /
-    안장 / 프레임 / 뒷바퀴)이라 그 밖의 칸은 안 보인다. 세로 한 도트가
-    5.5px이고 줄마다 부품 하나다 — 그래서 무늬도 줄 단위로 정한다. 색은
-    한 대마다 다르다(`C_BIKE_*`) — 도장된 프레임이 가장 밝아야 색이 산다.
-    실내 사물함 그림(`obj_locker`)을 쓰던 때는 거치대에 사물함이 줄 서 있었다.
-    """
-    cx0 = (gw - 1) / 2.0
-    off = abs(dx - cx0)
-    wheel_row = dy <= 1 or dy >= gh - 4
-    if wheel_row and off > 2.0:
-        # 바퀴 줄의 바깥은 폴리곤 밖이다. 밝게 둬야 보이는 칸의 명암이 안 눌린다
-        # — 그림 평균을 MEAN에 맞추므로(`bake`) 안 보이는 칸이 어두우면 타이어가
-        # 회색으로 뜬다(실제로 그랬다).
-        return 0.96
-    if dy <= 1 or dy >= gh - 1:
-        return 0.30                                   # 타이어 끝(고무)
-    if dy in (2, 3):
-        return 0.58 if off > gw * 0.30 else 0.92      # 손잡이 고무 / 핸들 쇠
-    if dy in (8, 9):
-        return 0.40 if off < gw * 0.25 else 0.96      # 안장(검은 가죽)
-    if dy >= gh - 4:
-        return 0.42 + jit(0.06, dx, dy, 481)          # 뒷바퀴
-    if dy <= 5 and off < 1.5:
-        return 0.48                                   # 앞바퀴 뒷부분·포크
-    return 0.96                                       # 도장된 프레임(+ 폴리곤 밖)
-
-
-def o_pole(dx: int, dy: int, gw: int, gh: int) -> float:
-    """가로등·게양대 기둥을 위에서 본 것(#736). 둥근 쇠기둥 머리.
-
-    폴리곤이 팔각형이라 원 밖 조각은 작다. 위왼쪽에 반사광 한 점.
-    """
-    cx0, cy0 = (gw - 1) / 2.0, (gh - 1) / 2.0
-    r = (((dx - cx0) / (gw * 0.5)) ** 2 + ((dy - cy0) / (gh * 0.5)) ** 2) ** 0.5
-    if r > 1.0:
-        return 0.80                                   # 팔각형 귀퉁이 조각
-    v = 0.96 - 0.30 * r * r                           # 둥근 면 — 가장자리가 어둡다
-    hx, hy = cx0 - gw * 0.18, cy0 - gh * 0.18
-    if ((dx - hx) ** 2 + (dy - hy) ** 2) ** 0.5 < gw * 0.14:
-        v += 0.34                                     # 반사광
-    return v
-
-
-OBJECTS = {
-    "obj_desk": solid_obj(o_desk),
-    "obj_chair": solid_obj(o_chair),
-    "obj_locker": solid_obj(o_locker),
-    "obj_shelf": solid_obj(o_shelf),
-    "obj_sink": solid_obj(o_sink),
-    "obj_screen": solid_obj(o_screen),
-    "obj_panel": solid_obj(o_panel),
-    "obj_cabinet": solid_obj(o_cabinet),
-    "obj_bin": solid_obj(o_bin),
-    "obj_bed": solid_obj(o_bed),
-    "obj_plant": solid_obj(o_plant),
-    "obj_rack": solid_obj(o_rack),
-    "obj_toilet": solid_obj(o_toilet),
-    # 미술실 전용(#405) — 책상·선반으로 대신하면 미술실이 그냥 교실이 된다.
-    "obj_easel": solid_obj(o_easel),
-    "obj_bust": solid_obj(o_bust),
-    "obj_canvas": solid_obj(o_canvas),
-    # 운동장 전용(#487)
-    "obj_tree": solid_obj(o_tree),
-    "obj_goal": solid_obj(o_goal),
-    "obj_stand": solid_obj(o_stand),
-    "obj_podium": solid_obj(o_podium),
-    # 운동장 전용(#736) — 벤치가 선반, 자전거가 사물함 그림을 빌려 썼다.
-    "obj_bench": solid_obj(o_bench),
-    "obj_bike": o_bike,          # 위에서 본 얇은 물건이라 앞면·옆면이 없다
-    "obj_pole": o_pole,          # 둥근 머리 — 네모 앞면을 얹으면 상자가 된다
-}
-
-
 PATTERNS = {
     "floor_wood": (p_wood, FLOOR),
     "floor_board": (p_board, FLOOR),
@@ -895,15 +1247,18 @@ LINE_TOL = 14       # 행·열 평균이 전체 평균에서 벗어날 수 있�
 
 # --------------------------------------------------------------------------- 굽기
 
-def bake(fn, size: int) -> list[int]:
+def bake(fn, w: int, h: int | None = None) -> list[int]:
     """무늬 함수를 도트 격자 8비트 회색조로 굽는다. 평균 휘도를 MEAN에 맞춘다.
+
+    `w`·`h`는 픽셀 크기다(재질은 정사각형, 집기는 #910부터 직사각형).
 
     평균만 곱셈으로 옮기므로(v * MEAN/mean) 무늬 함수에 적은 명암 *비율*이 살아남는다.
     그 결과 가장 밝은 도트가 1.0을 넘을 때만, 평균을 축으로 명암을 좁혀 1.0에 맞춘다.
     """
-    g = size // DOT
-    vals = [max(0.0, min(1.0, fn(dx, dy, g, g)))
-            for dy in range(g) for dx in range(g)]
+    h = w if h is None else h
+    gw, gh = w // DOT, h // DOT
+    vals = [max(0.0, min(1.0, fn(dx, dy, gw, gh)))
+            for dy in range(gh) for dx in range(gw)]
     mp = sum(vals) / len(vals)
     if mp <= 0:
         raise SystemExit("무늬가 전부 검다")
@@ -934,33 +1289,38 @@ def bake(fn, size: int) -> list[int]:
     return px
 
 
-def upscale(px: list[int], size: int) -> bytes:
+def upscale(px: list[int], w: int, h: int | None = None) -> bytes:
     """도트 격자를 DOT배로 늘려 실제 픽셀로 만든다(RGBA)."""
-    g = size // DOT
+    h = w if h is None else h
+    gw = w // DOT
     out = bytearray()
-    for y in range(size):
-        for x in range(size):
-            v = px[(y // DOT) * g + (x // DOT)]
+    for y in range(h):
+        for x in range(w):
+            v = px[(y // DOT) * gw + (x // DOT)]
             out += bytes((v, v, v, 255))
     return bytes(out)
 
 
-def write_png(path: pathlib.Path, size: int, rgba: bytes) -> None:
+def png_bytes(w: int, h: int, rgba: bytes) -> bytes:
     """8비트 RGBA PNG. 회색조(L8)로 쓰지 않는 이유는 백엔드에 따라 샘플링이 갈리기 때문."""
     raw = bytearray()
-    for y in range(size):
+    for y in range(h):
         raw.append(0)                                  # 필터 없음
-        raw += rgba[y * size * 4:(y + 1) * size * 4]
+        raw += rgba[y * w * 4:(y + 1) * w * 4]
 
     def chunk(tag: bytes, body: bytes) -> bytes:
         return (struct.pack(">I", len(body)) + tag + body
                 + struct.pack(">I", zlib.crc32(tag + body) & 0xFFFFFFFF))
 
     out = b"\x89PNG\r\n\x1a\n"
-    out += chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0))
+    out += chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0))
     out += chunk(b"IDAT", zlib.compress(bytes(raw), 9))
     out += chunk(b"IEND", b"")
-    path.write_bytes(out)
+    return out
+
+
+def write_png(path: pathlib.Path, size: int, rgba: bytes) -> None:
+    path.write_bytes(png_bytes(size, size, rgba))
 
 
 # --------------------------------------------------------------------------- 자체 검사
@@ -977,12 +1337,13 @@ def _check_contrast(name: str, px: list[int]) -> None:
         raise SystemExit(f"{name}: 명암차 {span:.3f} < {MIN_CONTRAST} — 무늬가 안 보인다")
 
 
-def _check_dot_grid(name: str, rgba: bytes, size: int) -> None:
+def _check_dot_grid(name: str, rgba: bytes, w: int, h: int | None = None) -> None:
     """DOT x DOT 블록 안이 한 색인지. 무늬가 1px로 새면 zoom 1.25에서 들쭉날쭉해진다."""
-    for y in range(size):
-        for x in range(size):
-            i = (y * size + x) * 4
-            j = ((y - y % DOT) * size + (x - x % DOT)) * 4
+    h = w if h is None else h
+    for y in range(h):
+        for x in range(w):
+            i = (y * w + x) * 4
+            j = ((y - y % DOT) * w + (x - x % DOT)) * 4
             if rgba[i] != rgba[j]:
                 raise SystemExit(f"{name}: ({x},{y})가 DOT 격자를 벗어난다")
 
@@ -1036,20 +1397,9 @@ def build_all() -> None:
         write_png(OUT_DIR / f"{name}.png", size, rgba)
         print(f"{name}.png  {size}x{size}  평균 {sum(px)/len(px)/255:.3f}  "
               f"명암 {min(px)}~{max(px)}")
-    for name, fn in sorted(OBJECTS.items()):
-        # 오브젝트 그림은 이어붙지 않아도 된다 — 물건 하나에 한 장을 늘려 쓰므로
-        # _check_periodic을 돌리지 않는다. 나머지 규약(평균 휘도·명암·도트 격자)은
-        # 재질과 똑같이 지킨다.
-        px = bake(fn, OBJ)
-        _check_mean(name, px)
-        _check_contrast(name, px)
-        rgba = upscale(px, OBJ)
-        _check_dot_grid(name, rgba, OBJ)
-        write_png(OUT_DIR / f"{name}.png", OBJ, rgba)
-        print(f"{name}.png  {OBJ}x{OBJ}  평균 {sum(px)/len(px)/255:.3f}  "
-              f"명암 {min(px)}~{max(px)}")
-    print(f"재질 {len(PATTERNS)}장 + 오브젝트 {len(OBJECTS)}장 "
-          f"-> {OUT_DIR.relative_to(ROOT)}")
+    check_objects()
+    print(f"재질 {len(PATTERNS)}장 -> {OUT_DIR.relative_to(ROOT)} "
+          f"(집기 {len(OBJECTS)}종은 gen_floors.py가 크기별로 굽는다 — 자체 검사만 했다)")
 
 
 if __name__ == "__main__":

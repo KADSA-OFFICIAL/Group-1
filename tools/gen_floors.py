@@ -15,10 +15,15 @@
 
 P1 범위: 지오메트리만. 계단 자물쇠·열쇠·단서 오브젝트는 P3에서 얹는다.
 """
+import math
 import os
 import pathlib
 import re
+import sys
 import json
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import gen_tiles  # noqa: E402  (절차 집기 그림 굽기, #910)
 
 NL = chr(10)   # 노드 블록을 줄 단위로 조립할 때 쓴다
 
@@ -462,7 +467,51 @@ SPRITE = {
     C_BIKE_BLACK: "obj_bike",
     C_LAMPPOST: "obj_pole",      # 가로등·게양대 기둥
 }
-SPRITE_SIZE = 32    # gen_tiles.py의 OBJ와 반드시 같아야 한다
+
+# 절차 집기 그림(`obj_*`)은 집기 크기마다 따로 굽는다(#910) — `poly2d()`가 쓸 때마다
+# 여기에 (그림, 가로, 세로)를 모으고, 마지막에 `bake_object_textures()`가 PNG를 쓴다.
+# 그림 한 장을 경계상자에 늘려 쓰던 때는 도트가 17x4px로 찌그러졌다.
+OBJ_TEX_DIR = "res://assets/tiles/obj"
+OBJ_TEXTURES = {}    # ext id -> (stem, 가로 px, 세로 px)
+
+
+def obj_texture_id(stem, w, h):
+    """집기 크기(짝수 px)에 맞춘 그림의 ext id를 등록한다. 가로·세로는 가까운 짝수로 맞춘다."""
+    # 가장 가까운 짝수로 — 홀수 정수 크기는 올린다(1px 차이, 반 도트).
+    tw = max(2 * gen_tiles.DOT, 2 * math.floor(round(w, 3) / 2 + 0.5))
+    th = max(2 * gen_tiles.DOT, 2 * math.floor(round(h, 3) / 2 + 0.5))
+    rid = f"tex_{stem}_{tw}x{th}"
+    OBJ_TEXTURES[rid] = (stem, tw, th)
+    return rid, tw, th
+
+
+def obj_texture_paths():
+    return {rid: f"{OBJ_TEX_DIR}/{stem}_{tw}x{th}.png"
+            for rid, (stem, tw, th) in sorted(OBJ_TEXTURES.items())}
+
+
+def bake_object_textures():
+    """모은 (그림, 크기)를 `assets/tiles/obj/`에 굽고 안 쓰는 그림은 지운다(#910)."""
+    out = ROOT / "assets" / "tiles" / "obj"
+    out.mkdir(parents=True, exist_ok=True)
+    want = set()
+    for _rid, (stem, tw, th) in sorted(OBJ_TEXTURES.items()):
+        name = f"{stem}_{tw}x{th}.png"
+        want.add(name)
+        data = gen_tiles.bake_object(stem, tw, th)
+        f = out / name
+        if not f.exists() or f.read_bytes() != data:
+            f.write_bytes(data)
+    for f in sorted(out.glob("*.png")):
+        if f.name not in want:
+            f.unlink()
+            imp = f.with_name(f.name + ".import")
+            if imp.exists():
+                imp.unlink()
+    for f in sorted(out.glob("*.png.import")):
+        if f.name[:-len(".import")] not in want:
+            f.unlink()
+    return len(want)
 
 # 방향을 타는 그림(#758, 자체 그림 #791) — 이름 -> (앞모습, 옆모습).
 # 집기는 배치 코드가 정한 상자 그대로다(충돌·통로 불변). 그림을 **상자의 짧은 변에
@@ -520,20 +569,18 @@ WALL_FACE_ART = "hs_wall_face"
 WALL_FACE_TINT = "Color(0.34, 0.34, 0.36, 1)"
 
 
-def uv_for(polygon, tw=None, th=None):
+def uv_for(polygon, tw, th):
     """폴리곤 경계상자를 오브젝트 그림 한 장에 대응시키는 UV.
 
-    UV는 텍스처 픽셀 좌표다 — 정점마다 (0,0)~(SPRITE_SIZE,SPRITE_SIZE) 안의
-    자리를 준다. 그래서 44x26 책상이든 140x38 실험대든 그림 한 장이 통째로
-    늘어나 들어간다(잘리지 않는다).
+    UV는 텍스처 픽셀 좌표다 — 정점마다 (0,0)~(tw,th) 안의 자리를 준다. 절차
+    집기 그림은 집기 크기에 맞춰 구우므로(#910) 거의 1:1이고(홀수 크기만 짝수로
+    올린 만큼 늘어난다), 외부 그림은 그 그림 크기로 늘어난다.
     """
     nums = [float(v) for v in polygon[polygon.index("(") + 1:polygon.rindex(")")].split(",")]
     xs, ys = nums[0::2], nums[1::2]
     x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
     w = (x1 - x0) or 1.0
     h = (y1 - y0) or 1.0
-    tw = SPRITE_SIZE if tw is None else tw
-    th = SPRITE_SIZE if th is None else th
     pts = [((x - x0) / w * tw, (y - y0) / h * th)
            for x, y in zip(xs, ys)]
     return poly(*pts)
@@ -541,7 +588,7 @@ def uv_for(polygon, tw=None, th=None):
 
 TEXTURES = {f"tex_{stem}": f"{TEX_DIR}/{stem}.png"
             for stem in sorted(set(TEX.values()) | set(SPRITE.values()))
-            if not stem.startswith("ext:")}
+            if not stem.startswith(("ext:", "wall:", "obj_"))}
 TEXTURES.update({f"ext_{name}": path for name, path in EXT_PATHS.items()})
 
 # 단서·열쇠 도트 스프라이트(#333, #390). 타일 무늬가 아니라 그림 한 장이라
@@ -863,7 +910,7 @@ class Scene:
     def node(self, text):
         self.nodes.append(text)
 
-    def poly2d(self, name, parent, color, polygon, z=None, uv=None):
+    def poly2d(self, name, parent, color, polygon, z=None, uv=None, size=None):
         z_line = f"z_index = {z}\n" if z is not None else ""
         tex_line = ""
         # 외부 바닥(#725) — 재질처럼 UV를 비워 월드 격자로 되풀이한다(1배).
@@ -895,11 +942,19 @@ class Scene:
             return
         stem = obj or TEX.get(color)
         if stem:
-            tex_line = f'texture = ExtResource("tex_{stem}")\n'
             if obj:
-                # `uv`를 주면 그대로 쓴다 — 돌려 놓은 물건(운동장 자전거, #736)은
-                # 경계상자로 UV를 잡으면 그림이 안 따라 돈다.
-                tex_line += f"uv = {uv or uv_for(polygon)}\n"
+                # 집기 크기에 맞춰 구운 그림을 1:1로 문다(#910). `uv`를 주면 그대로
+                # 쓴다 — 돌려 놓은 물건(운동장 자전거, #736)은 경계상자로 UV를 잡으면
+                # 그림이 안 따라 돈다. 그때는 `size`가 그림의 (가로, 세로)다.
+                if size is None:
+                    nums = [float(v) for v in polygon[polygon.index("(") + 1:polygon.rindex(")")].split(",")]
+                    size = (max(nums[0::2]) - min(nums[0::2]),
+                            max(nums[1::2]) - min(nums[1::2]))
+                rid, tw, th = obj_texture_id(stem, *size)
+                tex_line = f'texture = ExtResource("{rid}")\n'
+                tex_line += f"uv = {uv or uv_for(polygon, tw, th)}\n"
+            else:
+                tex_line = f'texture = ExtResource("tex_{stem}")\n'
             color = tex_color(color)
             if obj:
                 color = shade_jitter(color, name)
@@ -1401,7 +1456,7 @@ def ext_for(body):
     out = [f'[ext_resource type="Script" path="{path}" id="{rid}"]'
            for rid, path in SCRIPTS.items() if f'ExtResource("{rid}")' in body]
     out += [f'[ext_resource type="Texture2D" path="{path}" id="{rid}"]'
-            for rid, path in {**TEXTURES, **SPRITE_TEXTURES}.items()
+            for rid, path in {**TEXTURES, **SPRITE_TEXTURES, **obj_texture_paths()}.items()
             if f'ExtResource("{rid}")' in body]
     return out
 
@@ -4376,7 +4431,7 @@ def _yard_light(sc, key, x, y):
         ""]))
 
 
-def _yard_prop(sc, key, x0, y0, x1, y1, color, solid=True, shape=None, uv=None):
+def _yard_prop(sc, key, x0, y0, x1, y1, color, solid=True, shape=None, uv=None, size=None):
     """운동장 집기. 층과 같은 PC_/PV_ 한 쌍이다.
 
     `shape`는 경계상자 안의 다른 모양(#736) — 나무·기둥은 팔각형, 자전거는
@@ -4387,7 +4442,7 @@ def _yard_prop(sc, key, x0, y0, x1, y1, color, solid=True, shape=None, uv=None):
     if solid:
         sc.node('[node name="PC_' + key + '" type="CollisionPolygon2D" '
                 'parent="PropBodies"]' + NL + "polygon = " + box + NL)
-    sc.poly2d("PV_" + key, "Props", color, box, uv=uv)
+    sc.poly2d("PV_" + key, "Props", color, box, uv=uv, size=size)
     sc.prop_rects.append((key, (x0, y0, x1, y1), color))
 
 
@@ -4415,7 +4470,7 @@ def _bike_shape(x0, y0, x1, y1):
     # 줄 경계(16칸 중) — o_bike와 맞춘다: 앞바퀴 0~2 / 핸들 2~4 / 프레임 4~8 /
     # 안장 8~10 / 프레임 10~12 / 뒷바퀴 12~16. 폭(반)은 바퀴 2.5·프레임 3·
     # 안장 5·핸들 11px — 폭이 줄마다 달라야 칼·십자가가 아니라 자전거로 읽힌다.
-    rows = ((0, 2, 2.5), (2, 4, 11), (4, 8, 3), (8, 10, 5), (10, 12, 3), (12, 16, 2.5))
+    rows = gen_tiles.BIKE_ROWS
     right, left = [], []
     for r0, r1, hw in rows:
         ya, yb = y0 + h * r0 / 16, y0 + h * r1 / 16
@@ -4426,11 +4481,13 @@ def _bike_shape(x0, y0, x1, y1):
     ca, sa = math.cos(a), math.sin(a)
     pts = [(round(cx + (x - cx) * ca - (y - cy) * sa, 1),
             round(cy + (x - cx) * sa + (y - cy) * ca, 1)) for x, y in local]
-    uvs = [(round((x - x0) / w * SPRITE_SIZE, 2), round((y - y0) / h * SPRITE_SIZE, 2))
+    # 그림은 돌리기 전 상자(w x h)에 맞춰 굽는다 — 돌린 윤곽과 UV는 정점마다 짝이다.
+    _rid, tw, th = obj_texture_id("obj_bike", w, h)
+    uvs = [(round((x - x0) / w * tw, 2), round((y - y0) / h * th, 2))
            for x, y in local]
     xs, ys = [p[0] for p in pts], [p[1] for p in pts]
     uv = "PackedVector2Array(" + ", ".join(f"{u}, {v}" for u, v in uvs) + ")"
-    return poly(*pts), uv, (min(xs), min(ys), max(xs), max(ys))
+    return poly(*pts), uv, (min(xs), min(ys), max(xs), max(ys)), (w, h)
 
 
 def _yard_lanes(sc):
@@ -4721,8 +4778,8 @@ def build_yard():
                    YARD_FACADE + 74, C_YARD_BENCH)
     for i in range(5):
         bx0, by0 = 2500 + i * 60, YARD_FACADE + 40
-        shape, uv, bb = _bike_shape(bx0, by0, bx0 + 30, by0 + 88)
-        _yard_prop(sc, "Bike" + str(i), *bb, C_BIKES[i], shape=shape, uv=uv)
+        shape, uv, bb, size = _bike_shape(bx0, by0, bx0 + 30, by0 + 88)
+        _yard_prop(sc, "Bike" + str(i), *bb, C_BIKES[i], shape=shape, uv=uv, size=size)
 
     # ── 가로등 ──────────────────────────────────────────────
     # 정문 앞 등은 마지막에 둔다 — 나가는 곳이 어디인지 불빛으로 먼저 보인다.
@@ -5234,6 +5291,7 @@ if __name__ == "__main__":
         with open(path, "w", encoding="utf-8", newline="\n") as out:
             out.write(text)
         print(f"OK {name}: 노드 {len(sc.nodes)}개, 차단체 {len(sc.subs)}개")
+    print(f"OK 집기 그림 {bake_object_textures()}장 -> assets/tiles/obj")
     with open(ROOT / "scripts/game/clue_sites.gd", "w", encoding="utf-8", newline="\n") as out:
         out.write(clue_sites_gd())
     print(f"OK clue_sites.gd (후보 번호 {CLUE_SITE})")

@@ -1,4 +1,4 @@
-[gd_scene load_steps=154 format=3]
+[gd_scene load_steps=167 format=3]
 
 [ext_resource type="Script" path="res://scripts/interactions/locked_door.gd" id="1_locked_door"]
 [ext_resource type="Script" path="res://scripts/interactions/pickup_item.gd" id="2_pickup"]
@@ -10,15 +10,6 @@
 [ext_resource type="Texture2D" path="res://assets/tiles/floor_board.png" id="tex_floor_board"]
 [ext_resource type="Texture2D" path="res://assets/tiles/floor_cement.png" id="tex_floor_cement"]
 [ext_resource type="Texture2D" path="res://assets/tiles/floor_wood.png" id="tex_floor_wood"]
-[ext_resource type="Texture2D" path="res://assets/tiles/obj_bed.png" id="tex_obj_bed"]
-[ext_resource type="Texture2D" path="res://assets/tiles/obj_bin.png" id="tex_obj_bin"]
-[ext_resource type="Texture2D" path="res://assets/tiles/obj_cabinet.png" id="tex_obj_cabinet"]
-[ext_resource type="Texture2D" path="res://assets/tiles/obj_chair.png" id="tex_obj_chair"]
-[ext_resource type="Texture2D" path="res://assets/tiles/obj_desk.png" id="tex_obj_desk"]
-[ext_resource type="Texture2D" path="res://assets/tiles/obj_panel.png" id="tex_obj_panel"]
-[ext_resource type="Texture2D" path="res://assets/tiles/obj_shelf.png" id="tex_obj_shelf"]
-[ext_resource type="Texture2D" path="res://assets/tiles/obj_sink.png" id="tex_obj_sink"]
-[ext_resource type="Texture2D" path="res://assets/tiles/obj_toilet.png" id="tex_obj_toilet"]
 [ext_resource type="Texture2D" path="res://assets/tiles/prop_cloth.png" id="tex_prop_cloth"]
 [ext_resource type="Texture2D" path="res://assets/tiles/prop_glass.png" id="tex_prop_glass"]
 [ext_resource type="Texture2D" path="res://assets/tiles/prop_grain.png" id="tex_prop_grain"]
@@ -47,6 +38,28 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/key.png" id="9_key"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ink_can.png" id="13_inkcan"]
 [ext_resource type="Texture2D" path="res://assets/sprites/beaker.png" id="14_beaker"]
+[ext_resource type="Texture2D" path="res://assets/tiles/obj/obj_bed_104x38.png" id="tex_obj_bed_104x38"]
+[ext_resource type="Texture2D" path="res://assets/tiles/obj/obj_bin_18x20.png" id="tex_obj_bin_18x20"]
+[ext_resource type="Texture2D" path="res://assets/tiles/obj/obj_bin_22x24.png" id="tex_obj_bin_22x24"]
+[ext_resource type="Texture2D" path="res://assets/tiles/obj/obj_bin_24x24.png" id="tex_obj_bin_24x24"]
+[ext_resource type="Texture2D" path="res://assets/tiles/obj/obj_cabinet_30x38.png" id="tex_obj_cabinet_30x38"]
+[ext_resource type="Texture2D" path="res://assets/tiles/obj/obj_cabinet_30x48.png" id="tex_obj_cabinet_30x48"]
+[ext_resource type="Texture2D" path="res://assets/tiles/obj/obj_cabinet_52x42.png" id="tex_obj_cabinet_52x42"]
+[ext_resource type="Texture2D" path="res://assets/tiles/obj/obj_chair_22x22.png" id="tex_obj_chair_22x22"]
+[ext_resource type="Texture2D" path="res://assets/tiles/obj/obj_desk_104x44.png" id="tex_obj_desk_104x44"]
+[ext_resource type="Texture2D" path="res://assets/tiles/obj/obj_desk_140x38.png" id="tex_obj_desk_140x38"]
+[ext_resource type="Texture2D" path="res://assets/tiles/obj/obj_panel_110x16.png" id="tex_obj_panel_110x16"]
+[ext_resource type="Texture2D" path="res://assets/tiles/obj/obj_panel_40x56.png" id="tex_obj_panel_40x56"]
+[ext_resource type="Texture2D" path="res://assets/tiles/obj/obj_panel_44x6.png" id="tex_obj_panel_44x6"]
+[ext_resource type="Texture2D" path="res://assets/tiles/obj/obj_panel_6x32.png" id="tex_obj_panel_6x32"]
+[ext_resource type="Texture2D" path="res://assets/tiles/obj/obj_panel_88x8.png" id="tex_obj_panel_88x8"]
+[ext_resource type="Texture2D" path="res://assets/tiles/obj/obj_panel_8x244.png" id="tex_obj_panel_8x244"]
+[ext_resource type="Texture2D" path="res://assets/tiles/obj/obj_panel_8x46.png" id="tex_obj_panel_8x46"]
+[ext_resource type="Texture2D" path="res://assets/tiles/obj/obj_shelf_66x34.png" id="tex_obj_shelf_66x34"]
+[ext_resource type="Texture2D" path="res://assets/tiles/obj/obj_sink_22x26.png" id="tex_obj_sink_22x26"]
+[ext_resource type="Texture2D" path="res://assets/tiles/obj/obj_sink_26x22.png" id="tex_obj_sink_26x22"]
+[ext_resource type="Texture2D" path="res://assets/tiles/obj/obj_sink_28x22.png" id="tex_obj_sink_28x22"]
+[ext_resource type="Texture2D" path="res://assets/tiles/obj/obj_toilet_36x38.png" id="tex_obj_toilet_36x38"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
 size = Vector2(2280, 40)
@@ -2529,8 +2542,8 @@ message = "4반 청소함. 대걸레 자루가 어깨를 누른다."
 
 [node name="HideClass4Visual" type="Polygon2D" parent="HideClass4"]
 z_index = 1
-texture = ExtResource("tex_obj_cabinet")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_cabinet_30x48")
+uv = PackedVector2Array(0, 0, 30, 0, 30, 48, 0, 48)
 color = Color(0.2355, 0.3223, 0.2975, 1)
 polygon = PackedVector2Array(-37, -24, -7, -24, -7, 24, -37, 24)
 
@@ -2648,8 +2661,8 @@ message = "맨 끝 칸. 발을 변기 위로 올렸다."
 
 [node name="HideMensRoomLVisual" type="Polygon2D" parent="HideMensRoomL"]
 z_index = 1
-texture = ExtResource("tex_obj_panel")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_panel_40x56")
+uv = PackedVector2Array(0, 0, 40, 0, 40, 56, 0, 56)
 color = Color(0.3138, 0.3501, 0.3742, 1)
 polygon = PackedVector2Array(-42, -28, -2, -28, -2, 28, -42, 28)
 
@@ -2672,8 +2685,8 @@ message = "가운데 칸. 문틈으로 세면대가 보인다."
 
 [node name="HideWomensRoomLVisual" type="Polygon2D" parent="HideWomensRoomL"]
 z_index = 1
-texture = ExtResource("tex_obj_panel")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_panel_40x56")
+uv = PackedVector2Array(0, 0, 40, 0, 40, 56, 0, 56)
 color = Color(0.3154, 0.3518, 0.3761, 1)
 polygon = PackedVector2Array(-42, -28, -2, -28, -2, 28, -42, 28)
 
@@ -2784,8 +2797,8 @@ polygon = PackedVector2Array(65, 438, 102, 438, 102, 450, 65, 450)
 polygon = PackedVector2Array(347.3, 60, 377.3, 60, 377.3, 98, 347.3, 98)
 
 [node name="PV_North1_clean" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_cabinet")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_cabinet_30x38")
+uv = PackedVector2Array(0, 0, 30, 0, 30, 38, 0, 38)
 color = Color(0.2381, 0.3258, 0.3008, 1)
 polygon = PackedVector2Array(347.3, 60, 377.3, 60, 377.3, 98, 347.3, 98)
 
@@ -2793,8 +2806,8 @@ polygon = PackedVector2Array(347.3, 60, 377.3, 60, 377.3, 98, 347.3, 98)
 polygon = PackedVector2Array(353.3, 476, 377.3, 476, 377.3, 500, 353.3, 500)
 
 [node name="PV_North1_bin" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_bin")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_bin_24x24")
+uv = PackedVector2Array(0, 0, 24, 0, 24, 24, 0, 24)
 color = Color(0.2227, 0.249, 0.2751, 1)
 polygon = PackedVector2Array(353.3, 476, 377.3, 476, 377.3, 500, 353.3, 500)
 
@@ -3135,8 +3148,8 @@ polygon = PackedVector2Array(438.3, 438, 475.3, 438, 475.3, 450, 438.3, 450)
 polygon = PackedVector2Array(720.7, 60, 750.7, 60, 750.7, 98, 720.7, 98)
 
 [node name="PV_North2_clean" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_cabinet")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_cabinet_30x38")
+uv = PackedVector2Array(0, 0, 30, 0, 30, 38, 0, 38)
 color = Color(0.2474, 0.3385, 0.3125, 1)
 polygon = PackedVector2Array(720.7, 60, 750.7, 60, 750.7, 98, 720.7, 98)
 
@@ -3144,8 +3157,8 @@ polygon = PackedVector2Array(720.7, 60, 750.7, 60, 750.7, 98, 720.7, 98)
 polygon = PackedVector2Array(726.7, 476, 750.7, 476, 750.7, 500, 726.7, 500)
 
 [node name="PV_North2_bin" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_bin")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_bin_24x24")
+uv = PackedVector2Array(0, 0, 24, 0, 24, 24, 0, 24)
 color = Color(0.2191, 0.2449, 0.2707, 1)
 polygon = PackedVector2Array(726.7, 476, 750.7, 476, 750.7, 500, 726.7, 500)
 
@@ -3477,8 +3490,8 @@ polygon = PackedVector2Array(811.7, 438, 848.7, 438, 848.7, 450, 811.7, 450)
 polygon = PackedVector2Array(1094, 60, 1124, 60, 1124, 98, 1094, 98)
 
 [node name="PV_North3_clean" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_cabinet")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_cabinet_30x38")
+uv = PackedVector2Array(0, 0, 30, 0, 30, 38, 0, 38)
 color = Color(0.2345, 0.3209, 0.2962, 1)
 polygon = PackedVector2Array(1094, 60, 1124, 60, 1124, 98, 1094, 98)
 
@@ -3767,8 +3780,8 @@ polygon = PackedVector2Array(1259.7, 428, 1303.7, 428, 1303.7, 478, 1259.7, 478)
 polygon = PackedVector2Array(1259.7, 422, 1303.7, 422, 1303.7, 428, 1259.7, 428)
 
 [node name="PV_North4_part0" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_panel")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_panel_44x6")
+uv = PackedVector2Array(0, 0, 44, 0, 44, 6, 0, 6)
 color = Color(0.4022, 0.3763, 0.3373, 1)
 polygon = PackedVector2Array(1259.7, 422, 1303.7, 422, 1303.7, 428, 1259.7, 428)
 
@@ -3794,8 +3807,8 @@ polygon = PackedVector2Array(1349.7, 428, 1393.7, 428, 1393.7, 478, 1349.7, 478)
 polygon = PackedVector2Array(1349.7, 422, 1393.7, 422, 1393.7, 428, 1349.7, 428)
 
 [node name="PV_North4_part1" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_panel")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_panel_44x6")
+uv = PackedVector2Array(0, 0, 44, 0, 44, 6, 0, 6)
 color = Color(0.4205, 0.3934, 0.3527, 1)
 polygon = PackedVector2Array(1349.7, 422, 1393.7, 422, 1393.7, 428, 1349.7, 428)
 
@@ -3830,8 +3843,8 @@ polygon = PackedVector2Array(1439.3, 354, 1479.3, 354, 1479.3, 412, 1439.3, 412)
 polygon = PackedVector2Array(1427.3, 428, 1479.3, 428, 1479.3, 470, 1427.3, 470)
 
 [node name="PV_North4_copierR0" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_cabinet")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_cabinet_52x42")
+uv = PackedVector2Array(0, 0, 52, 0, 52, 42, 0, 42)
 color = Color(0.3978, 0.411, 0.4376, 1)
 polygon = PackedVector2Array(1427.3, 428, 1479.3, 428, 1479.3, 470, 1427.3, 470)
 
@@ -3867,8 +3880,8 @@ polygon = PackedVector2Array(1633, 428, 1677, 428, 1677, 478, 1633, 478)
 polygon = PackedVector2Array(1633, 422, 1677, 422, 1677, 428, 1633, 428)
 
 [node name="PV_North5_part0" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_panel")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_panel_44x6")
+uv = PackedVector2Array(0, 0, 44, 0, 44, 6, 0, 6)
 color = Color(0.4027, 0.3768, 0.3378, 1)
 polygon = PackedVector2Array(1633, 422, 1677, 422, 1677, 428, 1633, 428)
 
@@ -3894,8 +3907,8 @@ polygon = PackedVector2Array(1723, 428, 1767, 428, 1767, 478, 1723, 478)
 polygon = PackedVector2Array(1723, 422, 1767, 422, 1767, 428, 1723, 428)
 
 [node name="PV_North5_part1" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_panel")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_panel_44x6")
+uv = PackedVector2Array(0, 0, 44, 0, 44, 6, 0, 6)
 color = Color(0.3845, 0.3597, 0.3225, 1)
 polygon = PackedVector2Array(1723, 422, 1767, 422, 1767, 428, 1723, 428)
 
@@ -3939,8 +3952,8 @@ polygon = PackedVector2Array(1812.7, 370, 1852.7, 370, 1852.7, 428, 1812.7, 428)
 polygon = PackedVector2Array(1800.7, 444, 1852.7, 444, 1852.7, 486, 1800.7, 486)
 
 [node name="PV_North5_copierR0" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_cabinet")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_cabinet_52x42")
+uv = PackedVector2Array(0, 0, 52, 0, 52, 42, 0, 42)
 color = Color(0.4031, 0.4165, 0.4435, 1)
 polygon = PackedVector2Array(1800.7, 444, 1852.7, 444, 1852.7, 486, 1800.7, 486)
 
@@ -4010,8 +4023,8 @@ polygon = PackedVector2Array(1931.7, 438, 1968.7, 438, 1968.7, 450, 1931.7, 450)
 polygon = PackedVector2Array(2214, 60, 2244, 60, 2244, 98, 2214, 98)
 
 [node name="PV_North6_clean" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_cabinet")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_cabinet_30x38")
+uv = PackedVector2Array(0, 0, 30, 0, 30, 38, 0, 38)
 color = Color(0.2565, 0.351, 0.324, 1)
 polygon = PackedVector2Array(2214, 60, 2244, 60, 2244, 98, 2214, 98)
 
@@ -4019,8 +4032,8 @@ polygon = PackedVector2Array(2214, 60, 2244, 60, 2244, 98, 2214, 98)
 polygon = PackedVector2Array(2220, 476, 2244, 476, 2244, 500, 2220, 500)
 
 [node name="PV_North6_bin" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_bin")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_bin_24x24")
+uv = PackedVector2Array(0, 0, 24, 0, 24, 24, 0, 24)
 color = Color(0.2242, 0.2507, 0.277, 1)
 polygon = PackedVector2Array(2220, 476, 2244, 476, 2244, 500, 2220, 500)
 
@@ -4300,8 +4313,8 @@ polygon = PackedVector2Array(2139.8, 443, 2183.8, 443, 2183.8, 495, 2139.8, 495)
 polygon = PackedVector2Array(818, 958, 840, 958, 840, 982, 818, 982)
 
 [node name="PV_MensRoomL_bin" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_bin")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_bin_22x24")
+uv = PackedVector2Array(0, 0, 22, 0, 22, 24, 0, 24)
 color = Color(0.2197, 0.2456, 0.2714, 1)
 polygon = PackedVector2Array(818, 958, 840, 958, 840, 982, 818, 982)
 
@@ -4326,8 +4339,8 @@ polygon = PackedVector2Array(1005.5, 878.6, 1051.5, 878.6, 1051.5, 892.6, 1005.5
 polygon = PackedVector2Array(1051, 738, 1059, 738, 1059, 982, 1051, 982)
 
 [node name="PV_MensRoomL_cubback" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_panel")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_panel_8x244")
+uv = PackedVector2Array(0, 0, 8, 0, 8, 244, 0, 244)
 color = Color(0.4134, 0.4509, 0.476, 1)
 polygon = PackedVector2Array(1051, 738, 1059, 738, 1059, 982, 1051, 982)
 
@@ -4335,8 +4348,8 @@ polygon = PackedVector2Array(1051, 738, 1059, 738, 1059, 982, 1051, 982)
 polygon = PackedVector2Array(963, 738, 1051, 738, 1051, 746, 963, 746)
 
 [node name="PV_MensRoomL_cubdiv0" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_panel")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_panel_88x8")
+uv = PackedVector2Array(0, 0, 88, 0, 88, 8, 0, 8)
 color = Color(0.4031, 0.4397, 0.4642, 1)
 polygon = PackedVector2Array(963, 738, 1051, 738, 1051, 746, 963, 746)
 
@@ -4344,8 +4357,8 @@ polygon = PackedVector2Array(963, 738, 1051, 738, 1051, 746, 963, 746)
 polygon = PackedVector2Array(963, 856, 1051, 856, 1051, 864, 963, 864)
 
 [node name="PV_MensRoomL_cubdiv1" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_panel")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_panel_88x8")
+uv = PackedVector2Array(0, 0, 88, 0, 88, 8, 0, 8)
 color = Color(0.4345, 0.4739, 0.5003, 1)
 polygon = PackedVector2Array(963, 856, 1051, 856, 1051, 864, 963, 864)
 
@@ -4353,8 +4366,8 @@ polygon = PackedVector2Array(963, 856, 1051, 856, 1051, 864, 963, 864)
 polygon = PackedVector2Array(963, 974, 1051, 974, 1051, 982, 963, 982)
 
 [node name="PV_MensRoomL_cubdiv2" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_panel")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_panel_88x8")
+uv = PackedVector2Array(0, 0, 88, 0, 88, 8, 0, 8)
 color = Color(0.442, 0.4822, 0.509, 1)
 polygon = PackedVector2Array(963, 974, 1051, 974, 1051, 982, 963, 982)
 
@@ -4362,14 +4375,14 @@ polygon = PackedVector2Array(963, 974, 1051, 974, 1051, 982, 963, 982)
 polygon = PackedVector2Array(1009.8, 782, 1045, 782, 1045, 820, 1009.8, 820)
 
 [node name="PV_MensRoomL_bowl0" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_toilet")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_toilet_36x38")
+uv = PackedVector2Array(0, 0, 36, 0, 36, 38, 0, 38)
 color = Color(0.732, 0.7687, 0.7931, 1)
 polygon = PackedVector2Array(1009.8, 782, 1045, 782, 1045, 820, 1009.8, 820)
 
 [node name="PD_MensRoomL_cubdoor0" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_panel")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_panel_8x46")
+uv = PackedVector2Array(0, 0, 8, 0, 8, 46, 0, 46)
 color = Color(0.3246, 0.3621, 0.3871, 1)
 polygon = PackedVector2Array(963, 746, 971, 746, 971, 792.2, 963, 792.2)
 
@@ -4381,14 +4394,14 @@ polygon = PackedVector2Array(1038, 739, 1050, 739, 1050, 745, 1038, 745)
 polygon = PackedVector2Array(1009.8, 900, 1045, 900, 1045, 938, 1009.8, 938)
 
 [node name="PV_MensRoomL_bowl1" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_toilet")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_toilet_36x38")
+uv = PackedVector2Array(0, 0, 36, 0, 36, 38, 0, 38)
 color = Color(0.7674, 0.8058, 0.8314, 1)
 polygon = PackedVector2Array(1009.8, 900, 1045, 900, 1045, 938, 1009.8, 938)
 
 [node name="PD_MensRoomL_cubdoor1" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_panel")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_panel_8x46")
+uv = PackedVector2Array(0, 0, 8, 0, 8, 46, 0, 46)
 color = Color(0.3399, 0.3792, 0.4053, 1)
 polygon = PackedVector2Array(963, 864, 971, 864, 971, 910.2, 963, 910.2)
 
@@ -4400,8 +4413,8 @@ polygon = PackedVector2Array(1038, 857, 1050, 857, 1050, 863, 1038, 863)
 polygon = PackedVector2Array(875.5, 956, 897.5, 956, 897.5, 982, 875.5, 982)
 
 [node name="PV_MensRoomL_urinal0" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_sink")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_sink_22x26")
+uv = PackedVector2Array(0, 0, 22, 0, 22, 26, 0, 26)
 color = Color(0.3995, 0.4369, 0.4619, 1)
 polygon = PackedVector2Array(875.5, 956, 897.5, 956, 897.5, 982, 875.5, 982)
 
@@ -4409,14 +4422,14 @@ polygon = PackedVector2Array(875.5, 956, 897.5, 956, 897.5, 982, 875.5, 982)
 polygon = PackedVector2Array(913.5, 956, 935.5, 956, 935.5, 982, 913.5, 982)
 
 [node name="PV_MensRoomL_urinal1" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_sink")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_sink_22x26")
+uv = PackedVector2Array(0, 0, 22, 0, 22, 26, 0, 26)
 color = Color(0.4299, 0.4702, 0.4971, 1)
 polygon = PackedVector2Array(913.5, 956, 935.5, 956, 935.5, 982, 913.5, 982)
 
 [node name="PD_MensRoomL_udiv1" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_panel")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_panel_6x32")
+uv = PackedVector2Array(0, 0, 6, 0, 6, 32, 0, 32)
 color = Color(0.3273, 0.3651, 0.3902, 1)
 polygon = PackedVector2Array(904.5, 950, 910.5, 950, 910.5, 982, 904.5, 982)
 
@@ -4428,8 +4441,8 @@ polygon = PackedVector2Array(816, 742, 825, 742, 825, 772, 816, 772)
 polygon = PackedVector2Array(824, 936, 850, 936, 850, 958, 824, 958)
 
 [node name="PV_MensRoomL_sink0" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_sink")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_sink_26x22")
+uv = PackedVector2Array(0, 0, 26, 0, 26, 22, 0, 22)
 color = Color(0.3741, 0.4115, 0.4365, 1)
 polygon = PackedVector2Array(824, 936, 850, 936, 850, 958, 824, 958)
 
@@ -4442,8 +4455,8 @@ polygon = PackedVector2Array(816, 936, 822, 936, 822, 958, 816, 958)
 polygon = PackedVector2Array(1093, 958, 1115, 958, 1115, 982, 1093, 982)
 
 [node name="PV_WomensRoomL_bin" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_bin")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_bin_22x24")
+uv = PackedVector2Array(0, 0, 22, 0, 22, 24, 0, 24)
 color = Color(0.2277, 0.2546, 0.2813, 1)
 polygon = PackedVector2Array(1093, 958, 1115, 958, 1115, 982, 1093, 982)
 
@@ -4468,8 +4481,8 @@ polygon = PackedVector2Array(1292.2, 878.6, 1338.2, 878.6, 1338.2, 892.6, 1292.2
 polygon = PackedVector2Array(1341, 738, 1349, 738, 1349, 982, 1341, 982)
 
 [node name="PV_WomensRoomL_cubback" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_panel")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_panel_8x244")
+uv = PackedVector2Array(0, 0, 8, 0, 8, 244, 0, 244)
 color = Color(0.441, 0.481, 0.5078, 1)
 polygon = PackedVector2Array(1341, 738, 1349, 738, 1349, 982, 1341, 982)
 
@@ -4477,8 +4490,8 @@ polygon = PackedVector2Array(1341, 738, 1349, 738, 1349, 982, 1341, 982)
 polygon = PackedVector2Array(1253, 738, 1341, 738, 1341, 746, 1253, 746)
 
 [node name="PV_WomensRoomL_cubdiv0" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_panel")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_panel_88x8")
+uv = PackedVector2Array(0, 0, 88, 0, 88, 8, 0, 8)
 color = Color(0.4035, 0.4402, 0.4647, 1)
 polygon = PackedVector2Array(1253, 738, 1341, 738, 1341, 746, 1253, 746)
 
@@ -4486,8 +4499,8 @@ polygon = PackedVector2Array(1253, 738, 1341, 738, 1341, 746, 1253, 746)
 polygon = PackedVector2Array(1253, 856, 1341, 856, 1341, 864, 1253, 864)
 
 [node name="PV_WomensRoomL_cubdiv1" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_panel")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_panel_88x8")
+uv = PackedVector2Array(0, 0, 88, 0, 88, 8, 0, 8)
 color = Color(0.4349, 0.4743, 0.5008, 1)
 polygon = PackedVector2Array(1253, 856, 1341, 856, 1341, 864, 1253, 864)
 
@@ -4495,8 +4508,8 @@ polygon = PackedVector2Array(1253, 856, 1341, 856, 1341, 864, 1253, 864)
 polygon = PackedVector2Array(1253, 974, 1341, 974, 1341, 982, 1253, 982)
 
 [node name="PV_WomensRoomL_cubdiv2" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_panel")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_panel_88x8")
+uv = PackedVector2Array(0, 0, 88, 0, 88, 8, 0, 8)
 color = Color(0.4154, 0.4531, 0.4784, 1)
 polygon = PackedVector2Array(1253, 974, 1341, 974, 1341, 982, 1253, 982)
 
@@ -4504,14 +4517,14 @@ polygon = PackedVector2Array(1253, 974, 1341, 974, 1341, 982, 1253, 982)
 polygon = PackedVector2Array(1299.8, 782, 1335, 782, 1335, 820, 1299.8, 820)
 
 [node name="PV_WomensRoomL_bowl0" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_toilet")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_toilet_36x38")
+uv = PackedVector2Array(0, 0, 36, 0, 36, 38, 0, 38)
 color = Color(0.7987, 0.8387, 0.8652, 1)
 polygon = PackedVector2Array(1299.8, 782, 1335, 782, 1335, 820, 1299.8, 820)
 
 [node name="PD_WomensRoomL_cubdoor0" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_panel")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_panel_8x46")
+uv = PackedVector2Array(0, 0, 8, 0, 8, 46, 0, 46)
 color = Color(0.3279, 0.3658, 0.391, 1)
 polygon = PackedVector2Array(1253, 746, 1261, 746, 1261, 792.2, 1253, 792.2)
 
@@ -4523,14 +4536,14 @@ polygon = PackedVector2Array(1328, 739, 1340, 739, 1340, 745, 1328, 745)
 polygon = PackedVector2Array(1299.8, 900, 1335, 900, 1335, 938, 1299.8, 938)
 
 [node name="PV_WomensRoomL_bowl1" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_toilet")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_toilet_36x38")
+uv = PackedVector2Array(0, 0, 36, 0, 36, 38, 0, 38)
 color = Color(0.7417, 0.7788, 0.8035, 1)
 polygon = PackedVector2Array(1299.8, 900, 1335, 900, 1335, 938, 1299.8, 938)
 
 [node name="PD_WomensRoomL_cubdoor1" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_panel")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_panel_8x46")
+uv = PackedVector2Array(0, 0, 8, 0, 8, 46, 0, 46)
 color = Color(0.3433, 0.3829, 0.4093, 1)
 polygon = PackedVector2Array(1253, 864, 1261, 864, 1261, 910.2, 1253, 910.2)
 
@@ -4546,8 +4559,8 @@ polygon = PackedVector2Array(1091, 742, 1100, 742, 1100, 772, 1091, 772)
 polygon = PackedVector2Array(1099, 936, 1125, 936, 1125, 958, 1099, 958)
 
 [node name="PV_WomensRoomL_sink0" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_sink")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_sink_26x22")
+uv = PackedVector2Array(0, 0, 26, 0, 26, 22, 0, 22)
 color = Color(0.4047, 0.4452, 0.4721, 1)
 polygon = PackedVector2Array(1099, 936, 1125, 936, 1125, 958, 1099, 958)
 
@@ -4567,8 +4580,8 @@ polygon = PackedVector2Array(1135, 952, 1165, 952, 1165, 964, 1135, 964)
 polygon = PackedVector2Array(1173, 952, 1191, 952, 1191, 972, 1173, 972)
 
 [node name="PV_WomensRoomL_bucket" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_bin")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_bin_18x20")
+uv = PackedVector2Array(0, 0, 18, 0, 18, 20, 0, 20)
 color = Color(0.2695, 0.392, 0.3674, 1)
 polygon = PackedVector2Array(1173, 952, 1191, 952, 1191, 972, 1173, 972)
 
@@ -4690,8 +4703,8 @@ polygon = PackedVector2Array(36, 1438, 52, 1438, 52, 1474, 36, 1474)
 polygon = PackedVector2Array(689, 1220, 719, 1220, 719, 1258, 689, 1258)
 
 [node name="PV_Class6_clean" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_cabinet")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_cabinet_30x38")
+uv = PackedVector2Array(0, 0, 30, 0, 30, 38, 0, 38)
 color = Color(0.2295, 0.314, 0.2898, 1)
 polygon = PackedVector2Array(689, 1220, 719, 1220, 719, 1258, 689, 1258)
 
@@ -4699,8 +4712,8 @@ polygon = PackedVector2Array(689, 1220, 719, 1220, 719, 1258, 689, 1258)
 polygon = PackedVector2Array(695, 1456, 719, 1456, 719, 1480, 695, 1480)
 
 [node name="PV_Class6_bin" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_bin")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_bin_24x24")
+uv = PackedVector2Array(0, 0, 24, 0, 24, 24, 0, 24)
 color = Color(0.2201, 0.2461, 0.2719, 1)
 polygon = PackedVector2Array(695, 1456, 719, 1456, 719, 1480, 695, 1480)
 
@@ -5132,8 +5145,8 @@ polygon = PackedVector2Array(985.5, 1298, 1029.5, 1298, 1029.5, 1348, 985.5, 134
 polygon = PackedVector2Array(985.5, 1292, 1029.5, 1292, 1029.5, 1298, 985.5, 1298)
 
 [node name="PV_CareerDept_part0" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_panel")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_panel_44x6")
+uv = PackedVector2Array(0, 0, 44, 0, 44, 6, 0, 6)
 color = Color(0.3994, 0.3737, 0.335, 1)
 polygon = PackedVector2Array(985.5, 1292, 1029.5, 1292, 1029.5, 1298, 985.5, 1298)
 
@@ -5150,8 +5163,8 @@ polygon = PackedVector2Array(1075.5, 1298, 1119.5, 1298, 1119.5, 1348, 1075.5, 1
 polygon = PackedVector2Array(1081.5, 1390, 1185.5, 1390, 1185.5, 1434, 1081.5, 1434)
 
 [node name="PV_CareerDept_head" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_desk")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_desk_104x44")
+uv = PackedVector2Array(0, 0, 104, 0, 104, 44, 0, 44)
 color = Color(0.3873, 0.3072, 0.227, 1)
 polygon = PackedVector2Array(1081.5, 1390, 1185.5, 1390, 1185.5, 1434, 1081.5, 1434)
 
@@ -5164,8 +5177,8 @@ polygon = PackedVector2Array(1091.5, 1400, 1175.5, 1400, 1175.5, 1424, 1091.5, 1
 polygon = PackedVector2Array(1122.5, 1364, 1144.5, 1364, 1144.5, 1386, 1122.5, 1386)
 
 [node name="PV_CareerDept_headch" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_chair")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_chair_22x22")
+uv = PackedVector2Array(0, 0, 22, 0, 22, 22, 0, 22)
 color = Color(0.2959, 0.2421, 0.1883, 1)
 polygon = PackedVector2Array(1122.5, 1364, 1144.5, 1364, 1144.5, 1386, 1122.5, 1386)
 
@@ -5191,8 +5204,8 @@ polygon = PackedVector2Array(769, 1264, 809, 1264, 809, 1322, 769, 1322)
 polygon = PackedVector2Array(769, 1338, 821, 1338, 821, 1380, 769, 1380)
 
 [node name="PV_CareerDept_copierL0" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_cabinet")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_cabinet_52x42")
+uv = PackedVector2Array(0, 0, 52, 0, 52, 42, 0, 42)
 color = Color(0.3634, 0.3755, 0.3998, 1)
 polygon = PackedVector2Array(769, 1338, 821, 1338, 821, 1380, 769, 1380)
 
@@ -5208,8 +5221,8 @@ polygon = PackedVector2Array(769, 1396, 799, 1396, 799, 1426, 769, 1426)
 polygon = PackedVector2Array(1175.8, 1214, 1279.8, 1214, 1279.8, 1252, 1175.8, 1252)
 
 [node name="PV_CareerDept_sofaR0" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_bed")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_bed_104x38")
+uv = PackedVector2Array(0, 0, 104, 0, 104, 38, 0, 38)
 color = Color(0.3493, 0.2994, 0.3243, 1)
 polygon = PackedVector2Array(1175.8, 1214, 1279.8, 1214, 1279.8, 1252, 1175.8, 1252)
 
@@ -5217,8 +5230,8 @@ polygon = PackedVector2Array(1175.8, 1214, 1279.8, 1214, 1279.8, 1252, 1175.8, 1
 polygon = PackedVector2Array(1194.8, 1268, 1260.8, 1268, 1260.8, 1302, 1194.8, 1302)
 
 [node name="PV_CareerDept_lowtblR0" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_shelf")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_shelf_66x34")
+uv = PackedVector2Array(0, 0, 66, 0, 66, 34, 0, 34)
 color = Color(0.3635, 0.3365, 0.2826, 1)
 polygon = PackedVector2Array(1194.8, 1268, 1260.8, 1268, 1260.8, 1302, 1194.8, 1302)
 
@@ -5266,14 +5279,14 @@ polygon = PackedVector2Array(1153.8, 1196, 1303.8, 1196, 1303.8, 1230, 1153.8, 1
 polygon = PackedVector2Array(2063, 1411.5, 2203, 1411.5, 2203, 1449.5, 2063, 1449.5)
 
 [node name="PV_ScienceLab1_0" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_desk")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_desk_140x38")
+uv = PackedVector2Array(0, 0, 140, 0, 140, 38, 0, 38)
 color = Color(0.3809, 0.3021, 0.2232, 1)
 polygon = PackedVector2Array(2063, 1411.5, 2203, 1411.5, 2203, 1449.5, 2063, 1449.5)
 
 [node name="PT_ScienceLab1_sink0" type="Polygon2D" parent="Props"]
-texture = ExtResource("tex_obj_sink")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_sink_28x22")
+uv = PackedVector2Array(0, 0, 28, 0, 28, 22, 0, 22)
 color = Color(0.3943, 0.4338, 0.46, 1)
 polygon = PackedVector2Array(2119, 1419.1, 2147, 1419.1, 2147, 1441.9, 2119, 1441.9)
 
@@ -6144,8 +6157,8 @@ occluder = SubResource("Occ_North1DoorCollision")
 z_index = 2
 texture_filter = 1
 texture_repeat = 2
-texture = ExtResource("tex_obj_panel")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_panel_110x16")
+uv = PackedVector2Array(0, 0, 110, 0, 110, 16, 0, 16)
 color = Color(0.8608, 0.7564, 0.5738, 1)
 polygon = PackedVector2Array(151.7, 524, 261.7, 524, 261.7, 540, 151.7, 540)
 
@@ -6173,8 +6186,8 @@ occluder = SubResource("Occ_North2DoorCollision")
 z_index = 2
 texture_filter = 1
 texture_repeat = 2
-texture = ExtResource("tex_obj_panel")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_panel_110x16")
+uv = PackedVector2Array(0, 0, 110, 0, 110, 16, 0, 16)
 color = Color(0.8219, 0.7223, 0.5479, 1)
 polygon = PackedVector2Array(525, 524, 635, 524, 635, 540, 525, 540)
 
@@ -6202,8 +6215,8 @@ occluder = SubResource("Occ_North3DoorCollision")
 z_index = 2
 texture_filter = 1
 texture_repeat = 2
-texture = ExtResource("tex_obj_panel")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_panel_110x16")
+uv = PackedVector2Array(0, 0, 110, 0, 110, 16, 0, 16)
 color = Color(0.8846, 0.7774, 0.5897, 1)
 polygon = PackedVector2Array(898.3, 524, 1008.3, 524, 1008.3, 540, 898.3, 540)
 
@@ -6230,8 +6243,8 @@ occluder = SubResource("Occ_North4DoorCollision")
 z_index = 2
 texture_filter = 1
 texture_repeat = 2
-texture = ExtResource("tex_obj_panel")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_panel_110x16")
+uv = PackedVector2Array(0, 0, 110, 0, 110, 16, 0, 16)
 color = Color(0.8457, 0.7432, 0.5638, 1)
 polygon = PackedVector2Array(1271.7, 524, 1381.7, 524, 1381.7, 540, 1271.7, 540)
 
@@ -6258,8 +6271,8 @@ occluder = SubResource("Occ_North5DoorCollision")
 z_index = 2
 texture_filter = 1
 texture_repeat = 2
-texture = ExtResource("tex_obj_panel")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_panel_110x16")
+uv = PackedVector2Array(0, 0, 110, 0, 110, 16, 0, 16)
 color = Color(0.8069, 0.709, 0.5379, 1)
 polygon = PackedVector2Array(1645, 524, 1755, 524, 1755, 540, 1645, 540)
 
@@ -6287,8 +6300,8 @@ occluder = SubResource("Occ_North6DoorCollision")
 z_index = 2
 texture_filter = 1
 texture_repeat = 2
-texture = ExtResource("tex_obj_panel")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_panel_110x16")
+uv = PackedVector2Array(0, 0, 110, 0, 110, 16, 0, 16)
 color = Color(0.8696, 0.7641, 0.5797, 1)
 polygon = PackedVector2Array(2018.3, 524, 2128.3, 524, 2128.3, 540, 2018.3, 540)
 
@@ -6315,8 +6328,8 @@ occluder = SubResource("Occ_MensRoomLDoorCollision")
 z_index = 2
 texture_filter = 1
 texture_repeat = 2
-texture = ExtResource("tex_obj_panel")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_panel_110x16")
+uv = PackedVector2Array(0, 0, 110, 0, 110, 16, 0, 16)
 color = Color(0.8769, 0.7705, 0.5845, 1)
 polygon = PackedVector2Array(882.5, 720, 992.5, 720, 992.5, 736, 882.5, 736)
 
@@ -6343,8 +6356,8 @@ occluder = SubResource("Occ_WomensRoomLDoorCollision")
 z_index = 2
 texture_filter = 1
 texture_repeat = 2
-texture = ExtResource("tex_obj_panel")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_panel_110x16")
+uv = PackedVector2Array(0, 0, 110, 0, 110, 16, 0, 16)
 color = Color(0.8513, 0.7481, 0.5675, 1)
 polygon = PackedVector2Array(1165, 720, 1275, 720, 1275, 736, 1165, 736)
 
@@ -6371,8 +6384,8 @@ occluder = SubResource("Occ_StorageRDoorCollision")
 z_index = 2
 texture_filter = 1
 texture_repeat = 2
-texture = ExtResource("tex_obj_panel")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_panel_110x16")
+uv = PackedVector2Array(0, 0, 110, 0, 110, 16, 0, 16)
 color = Color(0.8285, 0.728, 0.5523, 1)
 polygon = PackedVector2Array(2035, 720, 2145, 720, 2145, 736, 2035, 736)
 
@@ -6400,8 +6413,8 @@ occluder = SubResource("Occ_Class6DoorCollision")
 z_index = 2
 texture_filter = 1
 texture_repeat = 2
-texture = ExtResource("tex_obj_panel")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_panel_110x16")
+uv = PackedVector2Array(0, 0, 110, 0, 110, 16, 0, 16)
 color = Color(0.8852, 0.7779, 0.5901, 1)
 polygon = PackedVector2Array(322.5, 1180, 432.5, 1180, 432.5, 1196, 322.5, 1196)
 
@@ -6429,8 +6442,8 @@ occluder = SubResource("Occ_CareerDeptDoorCollision")
 z_index = 2
 texture_filter = 1
 texture_repeat = 2
-texture = ExtResource("tex_obj_panel")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_panel_110x16")
+uv = PackedVector2Array(0, 0, 110, 0, 110, 16, 0, 16)
 color = Color(0.8752, 0.7691, 0.5835, 1)
 polygon = PackedVector2Array(997.5, 1180, 1107.5, 1180, 1107.5, 1196, 997.5, 1196)
 
@@ -6457,8 +6470,8 @@ occluder = SubResource("Occ_ScienceLab1DoorCollision")
 z_index = 2
 texture_filter = 1
 texture_repeat = 2
-texture = ExtResource("tex_obj_panel")
-uv = PackedVector2Array(0, 0, 32, 0, 32, 32, 0, 32)
+texture = ExtResource("tex_obj_panel_110x16")
+uv = PackedVector2Array(0, 0, 110, 0, 110, 16, 0, 16)
 color = Color(0.8881, 0.7804, 0.592, 1)
 polygon = PackedVector2Array(2035, 1180, 2145, 1180, 2145, 1196, 2035, 1196)
 

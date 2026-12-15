@@ -120,6 +120,11 @@ def check_scene(path: pathlib.Path) -> None:
             target = ROOT / res_path[len("res://"):]
             if not target.exists():
                 fail(rel, f'ext_resource "{res_id}" 파일 없음: {res_path}')
+            elif res_path.endswith(".png") and not target.with_name(target.name + ".import").exists():
+                # .import가 없으면 Godot가 그림을 못 불러 씬이 통째로 로드에 실패한다(#910 —
+                # 집기 그림은 크기마다 굽는다). 배치가 바뀌어 새 크기가 생겼는데 `--import`를
+                # 잊은 경우를 여기서 잡는다.
+                fail(rel, f'ext_resource "{res_id}" .import 없음: {res_path} — Godot --import를 돌렸는가')
 
     # 4·5. 노드 트리 구성 검사
     declared_paths: set[str] = set()          # 루트 기준 경로("" = 루트)
