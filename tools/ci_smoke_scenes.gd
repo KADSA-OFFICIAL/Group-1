@@ -71,6 +71,7 @@ func _run() -> void:
 	await _check_pickup_janitor()
 	await _check_jumpscare()
 	await _check_caught_during_fade()
+	await _check_yard_no_checkpoint()
 	await _check_external_audio()
 	# 마지막에 둔다 — 씬을 실제로 갈아 끼워(change_scene_to_file) 본다.
 	await _check_pause_menu()
@@ -2430,6 +2431,41 @@ func _check_caught_during_fade() -> void:
 	else:
 		_ok("페이드 중 붙잡힘 → 층 전환 중단")
 	await _drop_scenes(main)
+
+
+## 운동장(0층)에서는 체크포인트를 찍지 않는가(#893) — 수위가 없어 쓰이지 않는
+## 기록이 1층 체크포인트를 덮어쓰고, 탈출 직후 저장 알림이 끼어들었다.
+func _check_yard_no_checkpoint() -> void:
+	if current_scene != null:
+		current_scene.free()
+		await process_frame
+	var main: Node = (load(MAIN) as PackedScene).instantiate()
+	root.add_child(main)
+	for i in 8:
+		await process_frame
+	await _wait(0.4)
+	var gs: Node = main.get_node_or_null("GameState")
+	if gs == null:
+		_fault("운동장 체크포인트: GameState를 못 찾았다")
+		await _drop_scenes(main)
+		return
+	var gs_script: GDScript = gs.get_script()
+	gs_script.call("clear_checkpoint")
+	for fl in [1, 0]:
+		main.call("travel_to", fl)
+		if not await _until(func() -> bool:
+				return not bool(main.get("changing_floor")) and int(main.get("current_floor")) == fl, 6.0):
+			_fault("운동장 체크포인트: %d층 전환이 끝나지 않는다" % fl)
+			await _drop_scenes(main)
+			return
+		await _wait(0.2)
+	var cp: Dictionary = gs_script.call("get_checkpoint")
+	if int(cp.get("floor", -1)) != 1:
+		_fault("운동장 체크포인트: 1층 → 운동장 뒤 체크포인트가 %s층이다(1층이어야 한다)" % cp.get("floor", "없음"))
+	else:
+		_ok("운동장 체크포인트 안 찍음")
+	await _drop_scenes(main)
+	root.get_node("Sfx").call("stop_music")
 
 
 ## `change_scene_to_file`이 붙인 현재 씬과, 손으로 붙였던 씬을 함께 내린다.
