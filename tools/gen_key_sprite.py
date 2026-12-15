@@ -276,8 +276,8 @@ def bake_cell(width: int, rgba: bytearray, mask: bytearray,
               cover_num: int = COVER_NUM, cover_den: int = COVER_DEN) -> int:
     """칸 하나의 색. 그림이 COVER 미만이면 -1(투명).
 
-    문턱을 인자로 받는 것은 `gen_note_sprite.py`(#390)가 이 함수를 그대로 쓰되
-    자기 값으로 부르기 위해서다 — 원본이 다르면 알맞은 문턱도 다르다.
+    문턱을 인자로 받는 것은 `gen_item_sprites.py`·`gen_eye_key_sprite.py`가 이 함수를
+    그대로 쓰되 자기 값으로 부르기 위해서다 — 원본이 다르면 알맞은 문턱도 다르다.
     """
     total = (y1 - y0) * (x1 - x0)
     if total <= 0:

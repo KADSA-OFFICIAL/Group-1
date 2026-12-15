@@ -6,7 +6,7 @@
 
     assets/sprites/eye_key.png   (긴 변 MAX_SIDE, 짧은 변은 원본 비율)
 
-`gen_key_sprite.py`(#333)·`gen_note_sprite.py`(#390)·`gen_item_sprites.py`(#427)와
+`gen_key_sprite.py`(#333)·`gen_item_sprites.py`(#427)와
 같은 규약이다 — **표준 라이브러리만 쓰고 결정론적**이고, 정수 연산만 써서
 부동소수 오차로 결과가 흔들리지 않는다. PNG 입출력·배경 flood fill·칸 굽기는
 열쇠 생성기에서 그대로 가져다 쓴다. 원본은 상위 `source/`의 `.gdignore` 아래라
