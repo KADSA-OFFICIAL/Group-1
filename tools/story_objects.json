@@ -1,24 +1,5 @@
 {
  "1": {
-  "SULock": {
-   "body": "[node name=\"SULock\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(340, 728)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"1_locked_door\")\nrequired_item_id = \"stair_key_1\"\nlocked_message = \"계단 입구가 잠겨 있다. 이 층 어딘가에 열쇠가 있을 것이다.\"\nopen_message = \"계단 자물쇠를 열었다. 이 층의 계단을 모두 쓸 수 있다.\"\nbarrier_path = NodePath(\"../StairLocks\")\nprompt_text = \"계단 열기\"\ndoor_id = \"stairs_f1_unlocked\"\nconsume_key = true\nalso_remove_paths = Array[NodePath]([NodePath(\"../SDLock\"), NodePath(\"../WallGlow/SUBarrierVisual\"), NodePath(\"../WallGlow/SDBarrierVisual\")])\n\n",
-   "kids": [
-    "[node name=\"SULockZone\" type=\"CollisionShape2D\" parent=\"SULock\"]\nshape = SubResource(\"RectangleShape2D_stair_zone\")\n\n"
-   ]
-  },
-  "SDLock": {
-   "body": "[node name=\"SDLock\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(1370, 1408)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"1_locked_door\")\nrequired_item_id = \"stair_key_1\"\nlocked_message = \"계단 입구가 잠겨 있다. 이 층 어딘가에 열쇠가 있을 것이다.\"\nopen_message = \"계단 자물쇠를 열었다. 이 층의 계단을 모두 쓸 수 있다.\"\nbarrier_path = NodePath(\"../StairLocks\")\nprompt_text = \"계단 열기\"\ndoor_id = \"stairs_f1_unlocked\"\nconsume_key = true\nalso_remove_paths = Array[NodePath]([NodePath(\"../SULock\"), NodePath(\"../WallGlow/SUBarrierVisual\"), NodePath(\"../WallGlow/SDBarrierVisual\")])\n\n",
-   "kids": [
-    "[node name=\"SDLockZone\" type=\"CollisionShape2D\" parent=\"SDLock\"]\nshape = SubResource(\"RectangleShape2D_stair_zone\")\n\n"
-   ]
-  },
-  "StairKey": {
-   "body": "[node name=\"StairKey\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(830, 1220)\ncollision_layer = 0\ncollision_mask = 1\nscript = ExtResource(\"2_pickup\")\nitem_id = \"stair_key_1\"\nmessage = \"창고 선반 위에서 1층 계단 열쇠를 주웠다.\"\npickup_id = \"stair_key_1_taken\"\n\n",
-   "kids": [
-    "[node name=\"StairKeyVisual\" type=\"Sprite2D\" parent=\"StairKey\"]\nz_index = 1\ntexture_filter = 1\ntexture = ExtResource(\"9_key\")\n\n",
-    "[node name=\"StairKeyZone\" type=\"CollisionShape2D\" parent=\"StairKey\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n\n"
-   ]
-  },
   "ExitDoor": {
    "body": "[node name=\"ExitDoor\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(1654, 1750)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"4_exit\")\nnext_floor = 0\n\n",
    "kids": [
@@ -59,42 +40,9 @@
     "[node name=\"SafeVisual\" type=\"Sprite2D\" parent=\"JanitorSafe\"]\nz_index = 1\ntexture_filter = 1\ntexture = ExtResource(\"9_key\")\n\n",
     "[node name=\"SafeZone\" type=\"CollisionShape2D\" parent=\"JanitorSafe\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n\n"
    ]
-  },
-  "HideClass1_1": {
-   "body": "[node name=\"HideClass1_1\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(262, 362)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"5_hiding\")\nprompt_text = \"사물함에 숨기\"\nmessage = \"1학년 1반 사물함. 낡은 체육복 냄새 사이로 몸을 접어 넣었다.\"\n\n",
-   "kids": [
-    "[node name=\"HideClass1_1Visual\" type=\"Polygon2D\" parent=\"HideClass1_1\"]\nz_index = 1\ncolor = Color(0.3, 0.32, 0.38, 1)\npolygon = PackedVector2Array(-18, -26, 18, -26, 18, 26, -18, 26)\n\n",
-    "[node name=\"HideClass1_1Zone\" type=\"CollisionShape2D\" parent=\"HideClass1_1\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n\n"
-   ]
-  },
-  "HideMusicRoom": {
-   "body": "[node name=\"HideMusicRoom\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(2238, 362)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"5_hiding\")\nprompt_text = \"악기함에 숨기\"\nmessage = \"첼로 케이스를 밀어내고 그 자리에 들어갔다. 숨소리를 죽인다.\"\n\n",
-   "kids": [
-    "[node name=\"HideMusicRoomVisual\" type=\"Polygon2D\" parent=\"HideMusicRoom\"]\nz_index = 1\ncolor = Color(0.3, 0.32, 0.38, 1)\npolygon = PackedVector2Array(-18, -26, 18, -26, 18, 26, -18, 26)\n\n",
-    "[node name=\"HideMusicRoomZone\" type=\"CollisionShape2D\" parent=\"HideMusicRoom\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n\n"
-   ]
-  },
-  "HideEmptyRoom": {
-   "body": "[node name=\"HideEmptyRoom\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(1688, 1212)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"5_hiding\")\nprompt_text = \"청소함에 숨기\"\nmessage = \"대걸레와 양동이 사이. 문틈으로 복도가 실처럼 보인다.\"\n\n",
-   "kids": [
-    "[node name=\"HideEmptyRoomVisual\" type=\"Polygon2D\" parent=\"HideEmptyRoom\"]\nz_index = 1\ncolor = Color(0.3, 0.32, 0.38, 1)\npolygon = PackedVector2Array(-18, -26, 18, -26, 18, 26, -18, 26)\n\n",
-    "[node name=\"HideEmptyRoomZone\" type=\"CollisionShape2D\" parent=\"HideEmptyRoom\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n"
-   ]
   }
  },
  "2": {
-  "SULock": {
-   "body": "[node name=\"SULock\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(340, 728)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"1_locked_door\")\nrequired_item_id = \"stair_key_2\"\nlocked_message = \"계단 입구가 잠겨 있다. 이 층 어딘가에 열쇠가 있을 것이다.\"\nopen_message = \"계단 자물쇠를 열었다. 이 층의 계단을 모두 쓸 수 있다.\"\nbarrier_path = NodePath(\"../StairLocks\")\nprompt_text = \"계단 열기\"\ndoor_id = \"stairs_f2_unlocked\"\nconsume_key = true\nalso_remove_paths = Array[NodePath]([NodePath(\"../SDLock\"), NodePath(\"../WallGlow/SUBarrierVisual\"), NodePath(\"../WallGlow/SDBarrierVisual\")])\n\n",
-   "kids": [
-    "[node name=\"SULockZone\" type=\"CollisionShape2D\" parent=\"SULock\"]\nshape = SubResource(\"RectangleShape2D_stair_zone\")\n\n"
-   ]
-  },
-  "SDLock": {
-   "body": "[node name=\"SDLock\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(1370, 1408)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"1_locked_door\")\nrequired_item_id = \"stair_key_2\"\nlocked_message = \"계단 입구가 잠겨 있다. 이 층 어딘가에 열쇠가 있을 것이다.\"\nopen_message = \"계단 자물쇠를 열었다. 이 층의 계단을 모두 쓸 수 있다.\"\nbarrier_path = NodePath(\"../StairLocks\")\nprompt_text = \"계단 열기\"\ndoor_id = \"stairs_f2_unlocked\"\nconsume_key = true\nalso_remove_paths = Array[NodePath]([NodePath(\"../SULock\"), NodePath(\"../WallGlow/SUBarrierVisual\"), NodePath(\"../WallGlow/SDBarrierVisual\")])\n\n",
-   "kids": [
-    "[node name=\"SDLockZone\" type=\"CollisionShape2D\" parent=\"SDLock\"]\nshape = SubResource(\"RectangleShape2D_stair_zone\")\n\n"
-   ]
-  },
   "YujinClue": {
    "body": "[node name=\"YujinClue\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(180, 1560)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"3_interactable\")\nmessage = \"구석 사물함에 체육복 상의가 개켜져 있다. 이름표는 3학년 1반 강유진. 주머니에서 나온 쪽지 — '유진아 후배 병원 갔다더라.' 뒷면에 다른 글씨, 굵고 눌러쓴 어른 글씨. '아무도 안 도와주니까 내가 한다.'\"\nprompt_text = \"조사\"\ngrants_flag = \"found_kangyujin\"\n\n",
    "kids": [
@@ -118,27 +66,6 @@
     "[node name=\"HeadKeyNearZone\" type=\"CollisionShape2D\" parent=\"HeadKey/HeadKeyNear\"]\nshape = SubResource(\"RectangleShape2D_near_zone\")\n\n"
    ]
   },
-  "HideClass1": {
-   "body": "[node name=\"HideClass1\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(262, 362)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"5_hiding\")\nprompt_text = \"사물함에 숨기\"\nmessage = \"누군가의 사물함. 안쪽에 이름표가 떨어져 있다.\"\n\n",
-   "kids": [
-    "[node name=\"HideClass1Visual\" type=\"Polygon2D\" parent=\"HideClass1\"]\nz_index = 1\ncolor = Color(0.3, 0.32, 0.38, 1)\npolygon = PackedVector2Array(-18, -26, 18, -26, 18, 26, -18, 26)\n\n",
-    "[node name=\"HideClass1Zone\" type=\"CollisionShape2D\" parent=\"HideClass1\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n\n"
-   ]
-  },
-  "HideClass6": {
-   "body": "[node name=\"HideClass6\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(2238, 362)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"5_hiding\")\nprompt_text = \"사물함에 숨기\"\nmessage = \"문이 헐거운 사물함. 몸을 웅크리고 숨을 참았다.\"\n\n",
-   "kids": [
-    "[node name=\"HideClass6Visual\" type=\"Polygon2D\" parent=\"HideClass6\"]\nz_index = 1\ncolor = Color(0.3, 0.32, 0.38, 1)\npolygon = PackedVector2Array(-18, -26, 18, -26, 18, 26, -18, 26)\n\n",
-    "[node name=\"HideClass6Zone\" type=\"CollisionShape2D\" parent=\"HideClass6\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n\n"
-   ]
-  },
-  "HideShower": {
-   "body": "[node name=\"HideShower\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(612, 1538)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"5_hiding\")\nprompt_text = \"샤워칸에 숨기\"\nmessage = \"샤워칸 커튼 뒤. 마른 배수구에서 쇠 냄새가 올라온다.\"\n\n",
-   "kids": [
-    "[node name=\"HideShowerVisual\" type=\"Polygon2D\" parent=\"HideShower\"]\nz_index = 1\ncolor = Color(0.3, 0.32, 0.38, 1)\npolygon = PackedVector2Array(-18, -26, 18, -26, 18, 26, -18, 26)\n\n",
-    "[node name=\"HideShowerZone\" type=\"CollisionShape2D\" parent=\"HideShower\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n"
-   ]
-  },
   "CrisisManual": {
    "body": "[node name=\"CrisisManual\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(2430, 1620)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"3_interactable\")\nmessage = \"누가 뽑아 놓고 잊은 인쇄물이 남아 있다. '학생 사망 사고 대응 매뉴얼 — 언론 차단, 유가족 합의 우선, 재학생 동요 최소화.'\"\nprompt_text = \"조사\"\ngrants_flag = \"read_crisis_manual\"\n\n",
    "kids": [
@@ -155,18 +82,6 @@
   }
  },
  "3": {
-  "SULock": {
-   "body": "[node name=\"SULock\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(340, 728)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"1_locked_door\")\nrequired_item_id = \"stair_key_3\"\nlocked_message = \"계단 입구가 잠겨 있다. 이 층 어딘가에 열쇠가 있을 것이다.\"\nopen_message = \"계단 자물쇠를 열었다. 이 층의 계단을 모두 쓸 수 있다.\"\nbarrier_path = NodePath(\"../StairLocks\")\nprompt_text = \"계단 열기\"\ndoor_id = \"stairs_f3_unlocked\"\nconsume_key = true\nalso_remove_paths = Array[NodePath]([NodePath(\"../SDLock\"), NodePath(\"../WallGlow/SUBarrierVisual\"), NodePath(\"../WallGlow/SDBarrierVisual\")])\n\n",
-   "kids": [
-    "[node name=\"SULockZone\" type=\"CollisionShape2D\" parent=\"SULock\"]\nshape = SubResource(\"RectangleShape2D_stair_zone\")\n\n"
-   ]
-  },
-  "SDLock": {
-   "body": "[node name=\"SDLock\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(1370, 1408)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"1_locked_door\")\nrequired_item_id = \"stair_key_3\"\nlocked_message = \"계단 입구가 잠겨 있다. 이 층 어딘가에 열쇠가 있을 것이다.\"\nopen_message = \"계단 자물쇠를 열었다. 이 층의 계단을 모두 쓸 수 있다.\"\nbarrier_path = NodePath(\"../StairLocks\")\nprompt_text = \"계단 열기\"\ndoor_id = \"stairs_f3_unlocked\"\nconsume_key = true\nalso_remove_paths = Array[NodePath]([NodePath(\"../SULock\"), NodePath(\"../WallGlow/SUBarrierVisual\"), NodePath(\"../WallGlow/SDBarrierVisual\")])\n\n",
-   "kids": [
-    "[node name=\"SDLockZone\" type=\"CollisionShape2D\" parent=\"SDLock\"]\nshape = SubResource(\"RectangleShape2D_stair_zone\")\n\n"
-   ]
-  },
   "NayeonClue": {
    "body": "[node name=\"NayeonClue\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(700, 1620)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"3_interactable\")\nmessage = \"사안 파일. 표지에 '생활지도부' 도장이 찍혀 있다. '1학년 6반 임나연 — SNS 따돌림 주도.' 붙은 캡처는 단톡방 농담 한 줄이 퍼진 것뿐이다. 여백에 볼펜 글씨 — '장난이었다잖아.' 맨 위에 빨간 도장: 실종 신고 접수.\"\nprompt_text = \"조사\"\ngrants_flag = \"found_imnayeon\"\n\n",
    "kids": [
@@ -202,27 +117,6 @@
     "[node name=\"SpareKeyHookZone\" type=\"CollisionShape2D\" parent=\"SpareKeyHook\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n\n"
    ]
   },
-  "HideClass2": {
-   "body": "[node name=\"HideClass2\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(562, 362)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"5_hiding\")\nprompt_text = \"사물함에 숨기\"\nmessage = \"사물함 안. 어둠에 눈이 익을 때까지 기다린다.\"\n\n",
-   "kids": [
-    "[node name=\"HideClass2Visual\" type=\"Polygon2D\" parent=\"HideClass2\"]\nz_index = 1\ncolor = Color(0.3, 0.32, 0.38, 1)\npolygon = PackedVector2Array(-18, -26, 18, -26, 18, 26, -18, 26)\n\n",
-    "[node name=\"HideClass2Zone\" type=\"CollisionShape2D\" parent=\"HideClass2\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n\n"
-   ]
-  },
-  "HideClass5": {
-   "body": "[node name=\"HideClass5\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(1938, 362)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"5_hiding\")\nprompt_text = \"사물함에 숨기\"\nmessage = \"빈 사물함. 등을 붙이자 철판이 서늘하다.\"\n\n",
-   "kids": [
-    "[node name=\"HideClass5Visual\" type=\"Polygon2D\" parent=\"HideClass5\"]\nz_index = 1\ncolor = Color(0.3, 0.32, 0.38, 1)\npolygon = PackedVector2Array(-18, -26, 18, -26, 18, 26, -18, 26)\n\n",
-    "[node name=\"HideClass5Zone\" type=\"CollisionShape2D\" parent=\"HideClass5\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n\n"
-   ]
-  },
-  "HideBroadcastRoom": {
-   "body": "[node name=\"HideBroadcastRoom\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(888, 1538)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"5_hiding\")\nprompt_text = \"장비함에 숨기\"\nmessage = \"방송 장비함. 케이블 뭉치를 껴안은 자세로 굳었다.\"\n\n",
-   "kids": [
-    "[node name=\"HideBroadcastRoomVisual\" type=\"Polygon2D\" parent=\"HideBroadcastRoom\"]\nz_index = 1\ncolor = Color(0.3, 0.32, 0.38, 1)\npolygon = PackedVector2Array(-18, -26, 18, -26, 18, 26, -18, 26)\n\n",
-    "[node name=\"HideBroadcastRoomZone\" type=\"CollisionShape2D\" parent=\"HideBroadcastRoom\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n"
-   ]
-  },
   "ScienceClue": {
    "body": "[node name=\"ScienceClue\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(1650, 1240)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"3_interactable\")\nmessage = \"깨진 비커가 치워지지 않은 채로 있다. 그 아래 '기물 파손 경위서' 뒷면에 눌러쓴 글씨 — '집에서 맞고 학교서 혼나고. 그럼 나는 어디로 가.' 이름 칸: 2학년 2반 조민혁.\"\nprompt_text = \"조사\"\ngrants_flag = \"found_jominhyuk\"\n\n",
    "kids": [
@@ -253,32 +147,6 @@
   }
  },
  "4": {
-  "SULock": {
-   "body": "[node name=\"SULock\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(340, 728)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"1_locked_door\")\nrequired_item_id = \"stair_key_4\"\nlocked_message = \"계단 입구가 잠겨 있다. 이 층 어딘가에 열쇠가 있을 것이다.\"\nopen_message = \"계단 자물쇠를 열었다. 이 층의 계단을 모두 쓸 수 있다.\"\nbarrier_path = NodePath(\"../StairLocks\")\nprompt_text = \"계단 열기\"\ndoor_id = \"stairs_f4_unlocked\"\nconsume_key = true\nalso_remove_paths = Array[NodePath]([NodePath(\"../SDLock\"), NodePath(\"../WallGlow/SUBarrierVisual\"), NodePath(\"../WallGlow/SDBarrierVisual\")])\n\n",
-   "kids": [
-    "[node name=\"SULockZone\" type=\"CollisionShape2D\" parent=\"SULock\"]\nshape = SubResource(\"RectangleShape2D_stair_zone\")\n\n"
-   ]
-  },
-  "SDLock": {
-   "body": "[node name=\"SDLock\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(1370, 1408)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"1_locked_door\")\nrequired_item_id = \"stair_key_4\"\nlocked_message = \"계단 입구가 잠겨 있다. 이 층 어딘가에 열쇠가 있을 것이다.\"\nopen_message = \"계단 자물쇠를 열었다. 이 층의 계단을 모두 쓸 수 있다.\"\nbarrier_path = NodePath(\"../StairLocks\")\nprompt_text = \"계단 열기\"\ndoor_id = \"stairs_f4_unlocked\"\nconsume_key = true\nalso_remove_paths = Array[NodePath]([NodePath(\"../SULock\"), NodePath(\"../WallGlow/SUBarrierVisual\"), NodePath(\"../WallGlow/SDBarrierVisual\")])\n\n",
-   "kids": [
-    "[node name=\"SDLockZone\" type=\"CollisionShape2D\" parent=\"SDLock\"]\nshape = SubResource(\"RectangleShape2D_stair_zone\")\n\n"
-   ]
-  },
-  "StairKey": {
-   "body": "[node name=\"StairKey\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(2090, 1220)\ncollision_layer = 0\ncollision_mask = 1\nscript = ExtResource(\"2_pickup\")\nitem_id = \"stair_key_4\"\nmessage = \"컴퓨터실 책상 아래에서 4층 계단 열쇠를 주웠다.\"\npickup_id = \"stair_key_4_taken\"\n\n",
-   "kids": [
-    "[node name=\"StairKeyVisual\" type=\"Sprite2D\" parent=\"StairKey\"]\nz_index = 1\ntexture_filter = 1\ntexture = ExtResource(\"9_key\")\n\n",
-    "[node name=\"StairKeyZone\" type=\"CollisionShape2D\" parent=\"StairKey\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n\n"
-   ]
-  },
-  "DasanStairKey": {
-   "body": "[node name=\"DasanStairKey\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(1950, 1620)\ncollision_layer = 0\ncollision_mask = 1\nscript = ExtResource(\"2_pickup\")\nitem_id = \"stair_key_4\"\nmessage = \"다산7실 사물함 위에서 4층 계단 열쇠를 주웠다.\"\npickup_id = \"stair_key_4_dasan_taken\"\n\n",
-   "kids": [
-    "[node name=\"DasanStairKeyVisual\" type=\"Sprite2D\" parent=\"DasanStairKey\"]\nz_index = 1\ntexture_filter = 1\ntexture = ExtResource(\"9_key\")\n\n",
-    "[node name=\"DasanStairKeyZone\" type=\"CollisionShape2D\" parent=\"DasanStairKey\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n\n"
-   ]
-  },
   "SiwooPainting": {
    "body": "[node name=\"SiwooPainting\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(2290, 1620)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"3_interactable\")\nmessage = \"벽에 걸린 액자. 구석에 작게 적힌 서명 — 박시우. 나무 그늘 아래에 붓끝으로 눌러 쓴 작은 글씨가 있다. — 도와줘.\"\nprompt_text = \"그림 보기\"\ngrants_flag = \"read_siwoo_painting\"\n\n",
    "kids": [
@@ -305,40 +173,6 @@
    "kids": [
     "[node name=\"KoreanBookVisual\" type=\"Polygon2D\" parent=\"KoreanBook\"]\nz_index = 1\ncolor = Color(0.72, 0.45, 0.30, 1)\npolygon = PackedVector2Array(-11, -14, 11, -14, 11, 14, -11, 14)\n",
     "[node name=\"KoreanBookZone\" type=\"CollisionShape2D\" parent=\"KoreanBook\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n"
-   ]
-  }
- },
- "5": {
-  "ArtRoomDoorLock": {
-   "body": "[node name=\"ArtRoomDoorLock\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(260, 1088)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"3_interactable\")\nmessage = \"문이 단단히 잠겨 열리지 않는다. 다른 길을 찾아야 한다.\"\nprompt_text = \"문 열어보기\"\n\n",
-   "kids": [
-    "[node name=\"LockZone\" type=\"CollisionShape2D\" parent=\"ArtRoomDoorLock\"]\nshape = SubResource(\"RectangleShape2D_door_zone\")\n\n"
-   ]
-  },
-  "SULock": {
-   "body": "[node name=\"SULock\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(340, 728)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"1_locked_door\")\nrequired_item_id = \"stair_key_5\"\nlocked_message = \"계단 입구가 잠겨 있다. 이 층 어딘가에 열쇠가 있을 것이다.\"\nopen_message = \"계단 자물쇠를 열었다. 이 층의 계단을 모두 쓸 수 있다.\"\nbarrier_path = NodePath(\"../StairLocks\")\nprompt_text = \"계단 열기\"\ndoor_id = \"stairs_f5_unlocked\"\nconsume_key = true\nalso_remove_paths = Array[NodePath]([NodePath(\"../SDLock\"), NodePath(\"../WallGlow/SUBarrierVisual\"), NodePath(\"../WallGlow/SDBarrierVisual\")])\n\n",
-   "kids": [
-    "[node name=\"SULockZone\" type=\"CollisionShape2D\" parent=\"SULock\"]\nshape = SubResource(\"RectangleShape2D_stair_zone\")\n\n"
-   ]
-  },
-  "SDLock": {
-   "body": "[node name=\"SDLock\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(1370, 1408)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"1_locked_door\")\nrequired_item_id = \"stair_key_5\"\nlocked_message = \"계단 입구가 잠겨 있다. 이 층 어딘가에 열쇠가 있을 것이다.\"\nopen_message = \"계단 자물쇠를 열었다. 이 층의 계단을 모두 쓸 수 있다.\"\nbarrier_path = NodePath(\"../StairLocks\")\nprompt_text = \"계단 열기\"\ndoor_id = \"stairs_f5_unlocked\"\nconsume_key = true\nalso_remove_paths = Array[NodePath]([NodePath(\"../SULock\"), NodePath(\"../WallGlow/SUBarrierVisual\"), NodePath(\"../WallGlow/SDBarrierVisual\")])\n\n",
-   "kids": [
-    "[node name=\"SDLockZone\" type=\"CollisionShape2D\" parent=\"SDLock\"]\nshape = SubResource(\"RectangleShape2D_stair_zone\")\n\n"
-   ]
-  },
-  "StairKey": {
-   "body": "[node name=\"StairKey\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(1636, 380)\ncollision_layer = 0\ncollision_mask = 1\nscript = ExtResource(\"2_pickup\")\nitem_id = \"stair_key_5\"\nmessage = \"미술창고 선반에서 5층 계단 열쇠를 주웠다.\"\npickup_id = \"stair_key_5_taken\"\n\n",
-   "kids": [
-    "[node name=\"StairKeyVisual\" type=\"Sprite2D\" parent=\"StairKey\"]\nz_index = 1\ntexture_filter = 1\ntexture = ExtResource(\"9_key\")\n\n",
-    "[node name=\"StairKeyZone\" type=\"CollisionShape2D\" parent=\"StairKey\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n\n"
-   ]
-  },
-  "Blackboard": {
-   "body": "[node name=\"Blackboard\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(147, 1300)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"3_interactable\")\nmessage = \"칠판 가득, 피로 쓰인 세 개의 규칙이 번들거린다. …11시. 눈. 물건.\"\nprompt_text = \"칠판 보기\"\n\n",
-   "kids": [
-    "[node name=\"BlackboardVisual\" type=\"Polygon2D\" parent=\"Blackboard\"]\nz_index = 1\ncolor = Color(0.4, 0.15, 0.12, 1)\npolygon = PackedVector2Array(-11, -45, 3, -45, 3, 45, -11, 45)\n\n",
-    "[node name=\"BlackboardZone\" type=\"CollisionShape2D\" parent=\"Blackboard\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n\n"
    ]
   }
  }

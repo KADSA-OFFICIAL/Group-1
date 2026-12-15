@@ -546,10 +546,10 @@ TEXTURES.update({f"ext_{name}": path for name, path in EXT_PATHS.items()})
 
 # 단서·열쇠 도트 스프라이트(#333, #390). 타일 무늬가 아니라 그림 한 장이라
 # TEX/SPRITE 표와 따로 둔다 — 경로도 assets/tiles가 아니라 assets/sprites다.
-# 굽는 곳은 tools/gen_key_sprite.py·tools/gen_note_sprite.py, 쓰는 곳은
-# story_objects.json의 열쇠·단서 시각 노드다.
+# 굽는 곳은 tools/gen_key_sprite.py 등(각 그림의 생성기), 쓰는 곳은
+# story_objects.json의 열쇠·단서 시각 노드다. 공책 그림 `10_note`(#390)는 #723 뒤로
+# 안 쓰여 #900에서 걷어냈다.
 SPRITE_TEXTURES = {"9_key": "res://assets/sprites/key.png",
-                   "10_note": "res://assets/sprites/note.png",
                    "13_inkcan": "res://assets/sprites/ink_can.png",
                    "14_beaker": "res://assets/sprites/beaker.png",
                    "15_eyekey": "res://assets/sprites/eye_key.png",
@@ -1380,7 +1380,7 @@ SCRIPTS = {
     "6_sliding": "res://scripts/interactions/sliding_door.gd",
     "7_roomlights": "res://scripts/game/room_lights.gd",
     "8_marks": "res://scripts/game/interact_marks.gd",
-    # 9_key·10_note는 SPRITE_TEXTURES가 쓴다(단서 스프라이트) — 겹치면 안 된다.
+    # 9_key는 SPRITE_TEXTURES가 쓴다(단서 스프라이트) — 겹치면 안 된다. 10은 비어 있다(#900).
     "11_floorlink": "res://scripts/interactions/floor_link.gd",
     "12_artintro": "res://scripts/game/art_room_intro.gd",
     "17_proximity": "res://scripts/interactions/proximity_reveal.gd",
@@ -1429,8 +1429,7 @@ PLACEMENT = {
     # 수위실 사진 벽(벽에 붙는다)·금고(현관 열쇠)와 현관 문은 고정이다(#794 사용자 결정).
     1: [("JanitorRoom", ["PhotoWall", "JanitorSafe"]),
         # 1층 계단 열쇠는 없앴다(#396) — 자물쇠도 같이 없어서 열 것이 없다.
-        # story_objects.json의 StairKey 항목은 남겨 둔다(4층 #219와 같은 처리,
-        # 되돌리기 쉽게).
+        # story_objects.json의 StairKey 항목도 #900에서 걷어냈다(git 이력에 있다).
         ("Entrance", ["ExitDoor"]),
         # YardExit + YardGateDoor 폐지(#513)
         ],
@@ -1850,7 +1849,7 @@ def add_hiding(sc, floor):
 
 # 단서 그림(#723) — 단서 이름 → 외부 그림. `story_objects.json`의 `<이름>Visual`
 # 노드를 이 그림의 Sprite2D로 갈아 끼운다(본문·플래그는 그대로). 예전에는 종이류
-# 단서 11개가 전부 같은 공책 그림(`note.png`)이라 그림으로는 무슨 단서인지 안
+# 단서 11개가 전부 같은 공책 그림(`note.png`, #900에서 삭제)이라 그림으로는 무슨 단서인지 안
 # 갈렸고, 국어책·시우 그림·소지품 봉투·날짜 벽·사진 벽은 단색 도형이었다.
 # 여기 없는 단서(열쇠·잉크통·비커·머리·열쇠 보관함·끌린 자국)는 그대로다.
 CLUE_ART = {
@@ -1944,6 +1943,11 @@ def _emit_story(sc, floor, nodes, name, cx, cy, clear=True):
     for kid in nodes[name]["kids"]:
         if name in CLUE_ART and kid.startswith(f'[node name="{name}Visual"'):
             kid = _clue_visual(name)
+        # 공책 그림(`10_note`)은 #900에서 지웠다 — story_objects.json의 종이류 단서
+        # `Visual`이 아직 그것을 가리키므로 `CLUE_ART`가 갈아 끼우지 않으면 멈춘다.
+        if 'ExtResource("10_note")' in kid:
+            raise SystemExit(f"floor{floor}: {name}Visual이 지운 공책 그림(10_note)을 "
+                             "가리킨다 — CLUE_ART에 그림을 줄 것(#900)")
         sc.node(kid if kid.endswith("\n") else kid + "\n")
 
 

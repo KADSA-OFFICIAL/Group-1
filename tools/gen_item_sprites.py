@@ -6,7 +6,7 @@
     assets/sprites/source/ink_can_design.png  →  assets/sprites/ink_can.png
     assets/sprites/source/beaker_design.png   →  assets/sprites/beaker.png
 
-`gen_key_sprite.py`(#333)·`gen_note_sprite.py`(#390)와 같은 규약이다 —
+`gen_key_sprite.py`(#333)와 같은 규약이다 —
 **표준 라이브러리만 쓰고 결정론적**이고, 정수 연산만 써서 부동소수 오차로
 결과가 흔들리지 않는다. PNG 입출력과 칸 굽기는 열쇠 생성기에서 그대로
 가져다 쓴다. 원본은 상위 `source/`의 `.gdignore` 아래라 Godot이 임포트하지
