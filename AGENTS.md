@@ -5,41 +5,13 @@
 ## 게임 정보 (방과 후)
 
 2D 탑다운 공포 방탈출, Godot 4.6. 주인공 이설이 국어책을 가지러 밤의 학교에 들어가 실종 사건의 진실과 마주친다.
-적대자는 괴물이 아니라 **수위 박종태** — 10년 전 딸 박시우가 학교폭력 후 투신했고 학교가 무대응하자 스스로 '심판'을 집행한다. 실종 학생 5명 중 일부는 오해로 지목됐다는 것이 주제.
-시나리오 전문: `docs/story.md` (구글 문서 사본 — 대사·지문 원문 + 구현이 기획서와 갈라진 지점 정리).
-원본: https://docs.google.com/document/d/1c8rXO7bLU_HvOPKYClmRSG2P97Vloo7maXblYMaQ70E — 원본이 바뀌면 사본도 갱신할 것.
-전체 스펙과 4단계 작업 계획은 GitHub 이슈 #137(epic)에 기록돼 있다 — 스토리 작업 전에 먼저 읽을 것.
 
-### 씬 흐름
+게임 구조·시스템별 규칙·함정·같이 고쳐야 하는 곳은 이 파일에 두 벌로 적지 않는다(#907 — 복사본이 #159 이전 상태로 낡아 있었다).
 
-main_menu → intro(프롤로그 컷신: street→back_gate→art_room→cabinet→next_room, scripts/ui/intro.gd의 SCRIPT_NODES) → main(본편, **4층에서 시작**) → ending → main_menu
-**5층은 삭제됐다**(#405) — 프롤로그 자막 전용이라 본편에서 한 번도 못 갔다. 미술실은 4층으로 옮겼다. 규칙 칠판·사망 엔딩은 구 시나리오 요소로 제거됨.
-
-### 구조 요약
-
-- **1층은 현관 로비 층이다**(#498). 캔버스가 다른 층(3400×2500)보다 낮은 **3400×1500**이고(북쪽 봉인 공백을 없앴다), 교실은 1칸뿐이다. 상단 방 띠 → 복도 180px → 하단 방 띠(계단실 왼쪽 · **현관 로비 가운데** · 수위실 · 창고). **로비는 복도가 아니라 방**이라 집기가 놓인다. **1층만 밝다** — `floor_manager`의 `FLOOR_DARKNESS`/`FLOOR_FADE_SCALE`이 어둠 `(0.16,0.16,0.20)`·마스크 2.6을 주고, 밝음의 출처는 정문 안쪽 `EntranceLight`와 항상 켜 두는 로비 광원(`room_lights.gd`의 `always_on`)이다. 1층 좌표를 고치면 `STAIRS[1]`·`FLOOR_BOUNDS[1]`·검사기 셋의 도착 지점을 같이 고친다.
-- `scenes/main/main.tscn` = 조립 씬: Darkness(CanvasModulate 어둠), Background(층 씬 인스턴스), Player, GameState, HUD, UI(FloorLabel·FadeRect). 루트 스크립트 `scripts/game/floor_manager.gd`가 층 전환·시작 힌트·페이드 담당.
-- 층 씬 `scenes/background/school_floor_1~5.tscn`: 2800×1800, 공통 뼈대(상단 교실 8칸). 계단실 2곳은 전 층 동일 좌표 — 좌상단 (120,720)~(560,1000), 중앙 하단 (1180,1400)~(1560,1680).
-- 벽 규약: 두께 16px, 방 문 폭 110px(가로 중앙, 방 중심 y<900이면 아래변/아니면 위변). 벽은 충돌(WC_*)+시각(WV_*)+광원 차단(Occ_/LO_*) 3종 세트 — 벽 수정 시 셋 다 갱신. 생성 도구는 `tools/`(재실행 경고는 각 스크립트 주석 참조).
-- 계단: 가운데 난간으로 반 분할(왼쪽=위층▲, 오른쪽=아래층▼). 층 전환 트리거 존·도착점은 floor_manager.gd 상수. 입구는 층별 열쇠 `stair_key_N`으로 개방(소모형, 한 번에 그 층 2곳 개방).
-- 상태 영속: `scripts/game/game_state.gd` — 인벤토리(최대 5개), 플래그(set_flag/has_flag)로 문 개방·아이템 획득 기록(층 씬이 재로드돼도 유지).
-- 상호작용(E): `scripts/interactions/` — interactable(조사), locked_door(열쇠 문), pickup_item(접촉 획득), exit_door(현관 탈출→엔딩). Area2D는 collision_layer 2, prompt_text로 "[E] …" 안내 표시.
-- 조명: main의 CanvasModulate + 플레이어 PointLight2D(shadow_enabled) — 벽 차단체 때문에 벽 너머는 보이지 않음. 문·창문 틈으로만 빛이 샘.
-- UI: R 인벤토리 패널(5슬롯), 좌상단 HUD(목표/소지품)+층 표시, 하단 알림(game_state.request_notice).
-
-### 진행 요소 위치
-
-- 본편은 4층 복도(399,692)에서 시작해 계단 열쇠로 3→2→1층 하강, 1층 수위실에서 front_gate_key를 얻어 현관 탈출.
-- 계단 열쇠(현행 배치): 4층 과학 실험실, 3층 방송실, 2층 체력단련실, 1층 행정실. 새 기획서 기준 재배치는 #140에서 진행.
-- 미구현(진행 예정): 잉크통 사용 효과. 옥상 씬은 계획 없음. (#139·#140·#141은 완료)
-- ⚠️ 이 문서의 나머지 내용은 #159 손도면 개편 이전 상태로 낡았다(맵 크기·계단 좌표·열쇠 배치). 현행은 `CLAUDE.md`를 볼 것.
-
-### 개발 시 주의
-
-- 이 환경에는 Godot 바이너리가 없음 — 실행 검증(F5)은 사용자가 수동으로 함. 정적 검증(기하·경로 대조 스크립트)을 기록하고 PR을 연 뒤 사용자 확인을 기다린다.
-- .tscn 수정 시 `load_steps` = ext_resource 수 + sub_resource 수 + 1 유지.
-- project.godot에 사용자의 미커밋 변경이 있을 수 있음 — 내 커밋에 섞지 말 것(필요 시 stash로 분리).
-- .gd 스크립트를 새로 만들면 사용자 에디터가 .uid 파일을 생성함 — 발견 시 해당 이슈 브랜치에 커밋.
+- **작업 전에 [`CLAUDE.md`](CLAUDE.md)의 "게임 정보 (방과 후)" 절을 읽을 것.** 씬 흐름, 층 도면, 생성물(`tools/gen_floors.py`가 만드는 층 씬은 손으로 고치지 않는다), 조명·레이어, 수위, 진행 요소, HUD, 사운드, 빌드·출시 규칙이 거기 있다.
+- 어떤 시스템을 고치기 전에 그 파일 이름·상수·이슈 번호로 [`docs/dev-notes.md`](docs/dev-notes.md)를 grep해 배경(실측 수치, 실패한 시도, 사용자가 거절한 시안)을 읽을 것.
+- 시나리오 전문은 `docs/story.md`, 전체 스펙은 이슈 #137(epic).
+- 아래 하네스 절(Issue-First Rule부터 끝까지)은 `CLAUDE.md`와 글자 그대로 같다. 한쪽을 고치면 다른 쪽도 같이 고친다.
 
 ## Issue-First Rule
 
@@ -92,15 +64,21 @@ main_menu → intro(프롤로그 컷신: street→back_gate→art_room→cabinet
 
 ## Verification
 
-변경한 파일과 게임 엔진 상태에 맞춰 가장 작은 의미 있는 검증부터 실행합니다.
+변경한 파일과 게임 엔진 상태에 맞춰 가장 작은 의미 있는 검증부터 실행합니다. 각 검사기가 무엇을 보는지·왜 생겼는지는 `docs/dev-notes.md`의 Verification 절에 있습니다.
 
-- 씬이나 스크립트를 고쳤으면 **푸시 전에 `python3 tools/verify_scenes.py`를 실행**합니다.
-  load_steps, 리소스 참조, 노드 부모 경로, 형제 이름 중복, 스크립트 $NodePath,
-  벽 충돌↔광원 차단체 1:1을 검사합니다(Godot 불필요, 수초).
+- **맵 관련 변경**은 `python3 tools/gen_floors.py` 재생성 후 `verify_scenes.py` / `verify_floor_reach.py` / `verify_stairs.py` / `verify_progression.py` / `verify_props.py`를 모두 돌립니다.
+  - 은신처를 건드렸으면 `verify_hiding_spots.py`.
+  - 단서·열쇠 자리(`CLUE_SITES`)나 방 배치를 건드렸으면 `verify_clue_sites.py`(후보 번호마다 다시 구워 검사).
+  - 수위 순찰·문 배치·추격 격자, **방 집기 배치**를 바꿨으면 `verify_janitor_route.py`.
+- 씬이나 스크립트를 고쳤으면 **푸시 전에 `python3 tools/verify_scenes.py`**(load_steps·리소스 참조·노드 경로·형제 이름·`$NodePath`·벽↔차단체 1:1).
+- **생성기를 고쳤으면 그 생성기를 돌리고, 맵에 쓰이는 그림이면 `gen_floors.py`까지**. 생성기는 전부 결정론적이라 안 바꿨으면 diff가 없고, 스스로 검사한다:
+  `gen_tiles.py`(타일) · `gen_key_sprite.py` · `gen_item_sprites.py` · `gen_eye_key_sprite.py` · `gen_player_sprites.py` · `gen_janitor_sprites.py` · `gen_jumpscare_sprite.py` · `gen_furniture_sprites.py` · `import_ext_sprites.py`(외부 그림) · `gen_blood_splatter.py` · `gen_alert_arrow.py` · `gen_settings_icon.py` · `gen_ending_backgrounds.py` · `gen_sfx.py` · `gen_music.py` → `encode_music.py` · `import_ext_audio.py` · `gen_font_subsets.py`.
+  새 PNG·wav·ogg면 Godot `--import`로 `.import`를 만들어 같이 커밋합니다.
+- 배치를 눈으로 보려면 `python3 tools/preview_scene.py <씬이름>`(폴리곤 배치만 — 게임 화면과 같지 않음).
 - 기하·좌표를 바꿨으면 해당 이슈에 맞는 임시 검증 스크립트로 대조합니다.
+- **새 검사 도구를 만들면 CI나 이 목록에 반드시 걸 것**(#441 — 아무 데도 안 걸린 검사기가 6일간 0개를 잡으며 통과했다).
 - 플레이어 입력, UI, 충돌, 게임 흐름 확인은 사용자의 수동 F5에 의존합니다.
-- 푸시하면 GitHub Actions(`.github/workflows/ci.yml`)가 정적 검사와 함께
-  Godot 4.6 헤드리스 임포트·전체 씬 로드를 실행합니다. 결과는 `gh pr checks <번호>`로 확인합니다.
+- 푸시하면 GitHub Actions(`.github/workflows/ci.yml`)가 정적 검사와 Godot 4.6 헤드리스 임포트·씬 로드·스모크를 실행합니다. 결과는 `gh pr checks <번호>`.
 
 PR 본문에는 실제로 확인한 내용을 기록합니다.
 
