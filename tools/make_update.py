@@ -4,7 +4,11 @@
 데스크톱 빌드의 Updater(scripts/game/updater.gd)가 시작할 때
   https://github.com/KADSA-OFFICIAL/Group-1/releases/latest/download/manifest.json
 을 읽고, 새 버전이면 같은 릴리스의 patch-<플랫폼>.pck를 받아 다음 실행부터 덮어 쓴다.
-이 도구가 그 세 파일(pck 둘 + manifest.json)을 만든다.
+이 도구가 그 파일(patch-windows.pck + manifest.json)을 만든다.
+
+**맥은 기본으로 굽지 않는다**(#898 — 맥은 지원하지 않는다, #889). 매니페스트에 맥 항목이
+없으면 맥 v1.0.1의 Updater는 "이 플랫폼(macos)의 파일이 없다"로 받지 않고 기반 버전으로
+돈다. 맥 지원을 되살리면 --macos로 예전처럼 맥 pck도 굽는다.
 
   python3 tools/make_update.py --min-base 1.1.0                 # build/update/v<버전>/에 굽기
   python3 tools/make_update.py --min-base 1.1.0 --notes "..." --publish   # GitHub Release까지
@@ -46,8 +50,9 @@ REPO = "KADSA-OFFICIAL/Group-1"
 # 매니페스트 열쇠 → (내보내기 프리셋 이름, 파일 이름). 열쇠는 updater.gd의 platform_key()와 같다.
 PLATFORMS = {
     "windows": ("Windows Desktop", "patch-windows.pck"),
-    "macos": ("macOS", "patch-macos.pck"),
 }
+# --macos를 줄 때만 더한다(#898). 프리셋·updater.gd의 맥 판정은 되살릴 때를 위해 남아 있다.
+MACOS_PLATFORM = ("macOS", "patch-macos.pck")
 # updater.gd의 MAX_PATCH_BYTES와 같다.
 MAX_PATCH_BYTES = 128 * 1024 * 1024
 
@@ -151,6 +156,8 @@ def main() -> None:
     ap.add_argument("--allow-project-change", action="store_true")
     ap.add_argument("--allow-dirty", action="store_true", help="커밋 안 된 변경이 있어도 굽는다(시험용)")
     ap.add_argument("--publish", action="store_true", help="gh release create까지 한다")
+    ap.add_argument("--macos", action="store_true",
+                    help="맥 패치(patch-macos.pck)도 굽는다 — 맥은 미지원이라 기본은 끔(#898)")
     args = ap.parse_args()
 
     with open(os.path.join(ROOT, "project.godot"), encoding="utf-8") as f:
@@ -178,7 +185,10 @@ def main() -> None:
     os.makedirs(out_dir, exist_ok=True)
 
     files: dict[str, dict] = {}
-    for key, (preset, fname) in PLATFORMS.items():
+    platforms = dict(PLATFORMS)
+    if args.macos:
+        platforms["macos"] = MACOS_PLATFORM
+    for key, (preset, fname) in platforms.items():
         dst = os.path.join(out_dir, fname)
         if os.path.exists(dst):
             os.remove(dst)
