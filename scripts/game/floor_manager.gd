@@ -400,16 +400,18 @@ func _swap_floor(target: int, arrive: Vector2, record_cp: bool = true) -> void:
 	if camera != null:
 		camera.reset_smoothing()
 
-	# 층 진입 시 자동 체크포인트 저장(#564) — 4층(도입부)을 제외한 본편 층(3, 2, 1, 0)
-	if record_cp and target != START_FLOOR:
+	# 층 진입 시 자동 체크포인트 저장(#564) — 수위가 활동하는 층(3, 2, 1)만.
+	# 4층(도입부)은 시작점이고, 운동장(0층)은 수위가 없어 붙잡힐 일이 없다(#893) —
+	# 거기서 찍으면 쓰이지 않는 기록이 1층 체크포인트를 덮어쓰고, 탈출 직후
+	# 시야가 트이는 연출 위에 "체크포인트 저장됨" 알림이 끼어든다.
+	if record_cp and _janitor_active(target):
 		var game_state = get_tree().get_first_node_in_group("game_state")
 		if game_state != null and game_state.has_method("record_checkpoint"):
 			game_state.call("record_checkpoint", target, arrive)
-			var fl_text := "%d층" % target if target > 0 else YARD_LABEL
 			# 이모지를 붙이지 않는다(#671). 게임 폰트에 이모지 글리프가 없어 OS 이모지
 			# 폰트(macOS 183MB)를 통째로 불러오고, 그 줄이 찍히는 동안 프레임이
 			# 38~130ms로 끊겼다.
-			game_state.call("request_notice", "%s 체크포인트 저장됨" % fl_text)
+			game_state.call("request_notice", "%d층 체크포인트 저장됨" % target)
 
 
 func _update_floor_label() -> void:
