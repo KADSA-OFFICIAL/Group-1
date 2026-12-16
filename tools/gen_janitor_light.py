@@ -2,7 +2,7 @@
 """수위 손전등 빛 텍스처 — `assets/sprites/janitor_light.png`.
 
 `PointLight2D`는 텍스처 가운데를 광원 자리로 쓴다. 이 그림은 가운데에서 **오른쪽(+x)**
-으로 퍼지는 원뿔이고, `janitor.gd`가 바라보는 쪽으로 돌린다.
+으로 퍼지는 부채꼴이고, `janitor.gd`가 바라보는 쪽으로 돌린다.
 
 왜 빛을 먼저 보여 주는가: 화면은 완전한 검정(`CanvasModulate`, #307)이고 시야
 마스크는 389px에서 닫힌다. 수위는 그 밖에서 소리로만 존재했는데, 소리는 위아래를
@@ -26,8 +26,8 @@ OUT = ROOT / "assets" / "sprites" / "janitor_light.png"
 BEAM_OUT = ROOT / "assets" / "sprites" / "janitor_beam.png"
 
 SIZE = 256              # 텍스처 한 변. 가운데가 광원.
-HALF_ANGLE = math.radians(26)   # 원뿔 반각
-EDGE = math.radians(9)          # 원뿔 가장자리가 흐려지는 폭
+HALF_ANGLE = math.radians(26)   # 부채꼴 반각
+EDGE = math.radians(9)          # 부채꼴 가장자리가 흐려지는 폭
 NEAR = 14               # 광원 바로 앞은 비운다 — 수위 몸을 비추면 위치가 그대로 드러난다
 FAR = SIZE / 2 - 2      # 빛이 닿는 끝(텍스처 반지름)
 

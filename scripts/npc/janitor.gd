@@ -1518,7 +1518,7 @@ func _face(direction: Vector2) -> void:
 		_facing = direction
 
 
-## 손전등 빛줄기가 바라보는 쪽을 따라간다. 홱 돌지 않게 각도를 보간한다.
+## 손전등 빛줄기가 바라보는 쪽을 따라간다. 갑자기 돌지 않게 각도를 보간한다.
 ## 잉크를 맞으면(`blind`) 렌즈가 가려져 거의 꺼진 채 깜빡인다.
 const FLASHLIGHT_ENERGY := 0.85
 const FLASHLIGHT_TURN := 7.0
@@ -1568,7 +1568,7 @@ func _beam_reach(dir: Vector2, full: float) -> float:
 	if player != null:
 		exclude.append(player.get_rid())
 	# 가운데와 양 가장자리 쪽(±BEAM_EDGE_ANGLE)으로 쏴서 **가장 짧은 것**을 쓴다.
-	# 가운데만 보면 복도(180px)에서 원뿔 가장자리가 벽 너머 어둠으로 번졌다.
+	# 가운데만 보면 복도(180px)에서 빛 가장자리가 벽 너머 어둠으로 번졌다.
 	var reach := full
 	var space := get_world_2d().direct_space_state
 	for a in [0.0, -BEAM_EDGE_ANGLE, BEAM_EDGE_ANGLE]:
