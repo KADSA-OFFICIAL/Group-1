@@ -33,6 +33,10 @@ jobs:
           python3 -m pip install --quiet fonttools
           python3 tools/gen_font_subsets.py --check
 
+      # 수위 손전등 빛 텍스처는 생성물이다 — 손으로 고친 PNG가 생성기와 어긋나면 잡는다.
+      - name: 수위 손전등 텍스처가 생성기와 같은지
+        run: python3 tools/gen_janitor_light.py --check
+
       # 판마다 바뀌는 단서·열쇠 자리(#794). 후보 번호마다 씬을 다시 구워 검사 7종을
       # 돌리고 기본 씬으로 되돌린다 — 결정론적이라 커밋한 씬·후보 표와 같아야 한다.
       - name: verify_clue_sites.py 실행 (모든 단서 후보 자리)

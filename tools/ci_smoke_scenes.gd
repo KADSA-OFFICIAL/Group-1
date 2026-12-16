@@ -65,6 +65,7 @@ func _run() -> void:
 	await _check_sentence_split()
 	await _check_artroom_intro()
 	await _check_ink_throw()
+	await _check_janitor_flashlight()
 	await _check_catch_through_wall()
 	await _check_room_light_los()
 	await _check_clue_shuffle()
@@ -1199,6 +1200,58 @@ func _check_ink_throw() -> void:
 		else:
 			_ok("잉크 피격이 수색·방 진입을 끊는다")
 
+	main.free()
+	await process_frame
+
+
+## 수위 손전등. 바라보는 쪽을 따라 돌고, 잉크를 맞으면 거의 꺼지고, 마스크 위
+## 빛줄기(`Beam`)는 이설에게서 벽에 가려 있으면 숨는다(벽 너머 위치를 흘리지 않게).
+func _check_janitor_flashlight() -> void:
+	var main: Node = (load(MAIN) as PackedScene).instantiate()
+	root.add_child(main)
+	for _i in 8:
+		await process_frame
+	main.call("travel_to", 3)
+	if not await _until(func() -> bool: return not bool(main.get("changing_floor")), 6.0):
+		_fault("수위 손전등: 3층 전환이 끝나지 않는다")
+		main.free()
+		return
+	var player := main.get_node_or_null("Player") as Node2D
+	var jan := main.get_node_or_null("Janitor") as Node2D
+	var light := jan.get_node_or_null("Flashlight") as PointLight2D if jan != null else null
+	var beam := jan.get_node_or_null("BeamLayer/Beam") as Sprite2D if jan != null else null
+	if player == null or light == null or beam == null:
+		_fault("수위 손전등: Flashlight/BeamLayer/Beam이 없다")
+		main.free()
+		return
+	jan.set_physics_process(false)
+	# 1. 왼쪽을 보면 빛도 왼쪽(각도 ±PI)으로 돈다. 같은 복도 300px 옆이면 빛줄기가 보인다.
+	jan.global_position = player.global_position + Vector2(300, 0)
+	jan.call("_face", Vector2.LEFT)
+	for _i in 40:
+		jan.call("_update_flashlight", 0.05)
+	var turned := absf(angle_difference(light.rotation, PI)) < 0.1
+	var shown := beam.modulate.a > 0.1
+	# 2. 잉크를 맞으면 거의 꺼진다.
+	jan.set("blind_timer", 2.0)
+	jan.call("_update_flashlight", 0.05)
+	var dimmed := light.energy < 0.3
+	jan.set("blind_timer", 0.0)
+	# 3. 벽 너머(멀리 위쪽 방)면 빛줄기를 숨긴다.
+	jan.global_position = player.global_position + Vector2(0, -420)
+	for _i in 40:
+		jan.call("_update_flashlight", 0.05)
+	var hidden := beam.modulate.a < 0.01
+	if not turned:
+		_fault("수위 손전등: 바라보는 쪽으로 안 돈다 (%.2f)" % light.rotation)
+	elif not shown:
+		_fault("수위 손전등: 같은 복도 300px 옆인데 빛줄기가 안 보인다")
+	elif not dimmed:
+		_fault("수위 손전등: 잉크를 맞았는데 안 꺼진다 (%.2f)" % light.energy)
+	elif not hidden:
+		_fault("수위 손전등: 벽 너머 수위의 빛줄기가 보인다")
+	else:
+		_ok("수위 손전등: 방향·잉크·벽 가림")
 	main.free()
 	await process_frame
 
