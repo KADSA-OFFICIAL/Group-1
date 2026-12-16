@@ -2316,7 +2316,7 @@ skip_if_flag = "found_head_key"
 portrait = ExtResource("15_eyekey")
 caption = "2학년 2반 조민혁"
 line_speaker = "이설"
-lines = PackedStringArray("…이거, 사람이잖아.", "(목소리가 안 나와…)", "이 얼굴… 2학년 2반 조민혁 맞지?", "뉴스에서 실종됐다던 애잖아.", "근데 눈에 박혀 있는 거… 열쇠야?")
+lines = PackedStringArray("…이거, 사람이잖아.", "(목소리가 안 나와…)", "이 얼굴… 2학년 2반 조민혁 맞지?", "(오늘 낮에 복도에서 봤는데…)", "근데 눈에 박혀 있는 거… 열쇠야?")
 line_emotions = PackedStringArray("fear", "fear", "suspicion", "suspicion", "fear")
 
 
@@ -2335,7 +2335,7 @@ position = Vector2(946.7, 1390.8)
 collision_layer = 2
 collision_mask = 0
 script = ExtResource("3_interactable")
-message = "구석 사물함에 체육복 상의가 개켜져 있다. 이름표는 3학년 1반 강유진. 주머니에서 나온 쪽지 — '유진아 후배 병원 갔다더라.' 뒷면에 다른 글씨, 굵고 눌러쓴 어른 글씨. '아무도 안 도와주니까 내가 한다.'"
+message = "구석 사물함에 체육복 상의가 개켜져 있다. 이름표는 3학년 1반 강유진. 주머니에서 나온 쪽지 — '유진아 후배 병원 갔다더라. 작년 1학년 4반 걔도 너 땜에 운다던데.' 뒷면에 다른 글씨, 굵고 눌러쓴 어른 글씨. '아무도 안 도와주니까 내가 한다.'"
 prompt_text = "조사"
 grants_flag = "found_kangyujin"
 
@@ -2361,7 +2361,7 @@ position = Vector2(1158, 1391)
 collision_layer = 2
 collision_mask = 0
 script = ExtResource("3_interactable")
-message = "누가 뽑아 놓고 잊은 인쇄물이 남아 있다. '학생 사망 사고 대응 매뉴얼 — 언론 차단, 유가족 합의 우선, 재학생 동요 최소화.'"
+message = "누가 뽑아 놓고 잊은 인쇄물이 남아 있다. '학생 사망 사고 대응 매뉴얼 — 언론 차단, 유가족 합의 우선, 재학생 동요 최소화.' (휴대폰으로 찍어 뒀다.)"
 prompt_text = "조사"
 grants_flag = "read_crisis_manual"
 
@@ -2387,7 +2387,7 @@ position = Vector2(2000, 950)
 collision_layer = 2
 collision_mask = 0
 script = ExtResource("3_interactable")
-message = "10년 전 졸업앨범. 맨 뒤 추모 면, 1학년 박시우의 사진에 검은 테두리가 그려져 있다. 사이에 끼워진 신문 스크랩 — '교내 추락 사고로 학생 1명 사망'."
+message = "작년 1학년 4반 학급 문집. 맨 뒤 한 면에 시우의 사진, 검은 테두리. 앞 장 반 단체 사진 — 시우 자리에서 두 칸 옆에 내가 서 있다. 웃고 있다."
 prompt_text = "조사"
 grants_flag = "read_siwoo_past"
 
