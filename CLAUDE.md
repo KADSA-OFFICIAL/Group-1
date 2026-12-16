@@ -126,7 +126,7 @@ main_menu → intro(프롤로그, `scripts/ui/intro.gd`의 `SCRIPT_NODES`: `stre
 - 상호작용 우선순위(`_find_interactable()`): 잠긴 문 20 / 단서 15 / 은신처 12 / 미닫이문 4 / 집기 조사 3 → 거리.
 - **연출용 이동 API**(#594): `begin_scripted_motion()`(조작·입력 끊고 `[E]` 감춤) / `scripted_step(to, facing, anim_px)` / `end_scripted_motion()`. **조작을 끊는 연출은 이 API를 쓴다**(#892 — `set_physics_process(false)`만 걸면 `[E]`가 붙박인다). 애니메이션 거리는 인자로 받아 시간으로 굴린다.
 - 발소리(#621): 운동화 `sneaker_step()`, 걷기 그림과 같은 자(`FOOTSTEP_PHASE_PX + n x WALK_STEP_PX`)로 낸다 — 컷신 걷기도 같은 함수를 지난다.
-- 잉크통(#169): **Q**로 던지는 1회용(`ink_projectile.tscn`), 반경 120px 수위를 5초 멈춘다(`janitor.blind()` — 추적·수색·방 진입·접촉 전부). 쓸 수 있는 아이템의 키는 `hud.gd`의 `USABLE_ITEM_KEYS`.
+- 잉크통(#169): **Q**로 던지는 1회용(`ink_projectile.tscn`), 3층 `InkCan`은 한 번만 가져간다(`take_once`), 반경 120px 수위를 5초 멈춘다(`janitor.blind()` — 추적·수색·방 진입·접촉 전부). 쓸 수 있는 아이템의 키는 `hud.gd`의 `USABLE_ITEM_KEYS`.
 
 ### 수위 (`scripts/game/janitor.gd`, `janitor.tscn`)
 

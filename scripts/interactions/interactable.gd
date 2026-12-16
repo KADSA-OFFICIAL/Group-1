@@ -14,9 +14,21 @@ signal interacted(player: Node)
 ## 겹쳤을 때 누가 이기는가(#301). 단서는 기본값 그대로 두고, 분위기용 조사
 ## 대상은 씬에서 낮춰 준다 — 안 그러면 책상이 단서를 가로챈다.
 @export var interact_priority: int = 15
+## 한 번 가져가면 없어지는가. 켜면 `grants_flag`를 가져간 기록으로 쓴다 — 층 씬이
+## 다시 로드돼도 되살아나지 않는다. 잉크통이 그렇다: 던져서 인벤토리에서 빠진 뒤
+## 다시 E를 누르면 또 생겼다(무한 획득).
+@export var take_once: bool = false
 
 ## 한 번이라도 조사했는가. 상호작용 표시(#301)가 읽은 것을 흐리게 하는 데 쓴다.
 var investigated: bool = false
+
+
+func _ready() -> void:
+	if not take_once or grants_flag.is_empty():
+		return
+	var game_state = get_tree().get_first_node_in_group("game_state")
+	if game_state != null and game_state.call("has_flag", grants_flag):
+		queue_free()   # 이미 가져갔다
 
 
 func interact(player: Node) -> void:
@@ -43,3 +55,5 @@ func interact(player: Node) -> void:
 
 	investigated = true
 	interacted.emit(player)
+	if take_once and not grants_item_id.is_empty():
+		queue_free()

@@ -2431,6 +2431,8 @@ script = ExtResource("3_interactable")
 message = "인쇄기 잉크통 몇 개가 구석에 쌓여 있다. 하나는 뚜껑이 헐겁다.\n이걸 뒤집어쓰면 잠깐은 아무것도 못 보겠지. [Q] 키로 던질 수 있다."
 prompt_text = "잉크통 챙기기"
 grants_item_id = "ink_can"
+grants_flag = "took_ink_can"
+take_once = true
 
 
 [node name="InkCanVisual" type="Sprite2D" parent="InkCan"]
