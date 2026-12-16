@@ -4180,6 +4180,9 @@ def build_floor1():
                       ("RectangleShape2D_stair_zone", "Vector2(240, 56)"),
                       ("RectangleShape2D_key_zone", "Vector2(48, 48)"),
                       ("RectangleShape2D_near_zone", "Vector2(240, 240)"),
+                      # 수위실 안 전체(스토리 v2) — 들어서면 사진 벽을 본다. 방은
+                      # (1460,720)~(1880,1120) 고정(#794 사용자 결정)이라 손으로 잡는다.
+                      ("RectangleShape2D_room_near", "Vector2(388, 344)"),
                       ("RectangleShape2D_door_zone", "Vector2(140, 60)"),
                       ("RectangleShape2D_window_zone", "Vector2(170, 52)"),
                       ("RectangleShape2D_exam_zone",
@@ -4846,6 +4849,8 @@ def build_intro():
         # 준비실 연결문은 **세로 벽**에 있다 — 문 존도 세워야 한다(#591).
         ("RectangleShape2D_door_zone_v", "Vector2(60, 140)"),
         ("RectangleShape2D_key_zone", "Vector2(48, 48)"),
+        # 시우 그림 근접 공개(스토리 v2) — 국어책(필수)을 집으러 서는 자리까지 덮는다.
+        ("RectangleShape2D_paint_near", "Vector2(400, 320)"),
         ("RectangleShape2D_window_zone",
          "Vector2(" + str(WINDOW_ZONE[0]) + ", " + str(WINDOW_ZONE[1]) + ")"),
         ("RectangleShape2D_exam_zone",
@@ -4965,6 +4970,10 @@ def build_intro():
         "collision_mask = 0",
         'script = ExtResource("11_floorlink")',
         'required_item_id = "korean_book"',
+        # 수위의 혼잣말(2막)을 듣기 전에는 안 열린다(스토리 v2) — 건너뛰면 "니 반
+        # 애들"을 못 듣는다. 플레이어는 2막 동안 캐비닛에 묶여 있으므로 사실상 3막부터다.
+        'required_flag = "heard_confession"',
+        'flag_locked_message = "(창문 밖은 4층 높이다. 이런 데로 나갈 생각은 없어.)"',
         # 거절 문구는 **지금 뭘 해야 하는지**를 말한다 (#477). 전에는 "이러려고 온
         # 게 아니다"까지만 말해서, 책이 어디 있는지도 그것 말고 다른 길이 없다는 것도
         # 알려 주지 않았다 — 그동안 3막 유예는 계속 돌았다.

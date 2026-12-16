@@ -1,4 +1,4 @@
-[gd_scene load_steps=55 format=3]
+[gd_scene load_steps=57 format=3]
 
 [ext_resource type="Script" path="res://scripts/interactions/interactable.gd" id="3_interactable"]
 [ext_resource type="Script" path="res://scripts/interactions/hiding_spot.gd" id="5_hiding"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/game/interact_marks.gd" id="8_marks"]
 [ext_resource type="Script" path="res://scripts/interactions/floor_link.gd" id="11_floorlink"]
 [ext_resource type="Script" path="res://scripts/game/art_room_intro.gd" id="12_artintro"]
+[ext_resource type="Script" path="res://scripts/interactions/proximity_reveal.gd" id="17_proximity"]
 [ext_resource type="Texture2D" path="res://assets/tiles/floor_cement.png" id="tex_floor_cement"]
 [ext_resource type="Texture2D" path="res://assets/tiles/floor_matte.png" id="tex_floor_matte"]
 [ext_resource type="Texture2D" path="res://assets/tiles/floor_wood.png" id="tex_floor_wood"]
@@ -49,6 +50,9 @@ size = Vector2(60, 140)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_key_zone"]
 size = Vector2(48, 48)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_paint_near"]
+size = Vector2(400, 320)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_window_zone"]
 size = Vector2(170, 52)
@@ -462,6 +466,8 @@ collision_layer = 2
 collision_mask = 0
 script = ExtResource("11_floorlink")
 required_item_id = "korean_book"
+required_flag = "heard_confession"
+flag_locked_message = "(창문 밖은 4층 높이다. 이런 데로 나갈 생각은 없어.)"
 locked_message = "창문은 열린다. 바깥에 외벽 난간, 그 끝에 배수관이 아래층까지 내려가 있다. …그래도 국어책부터. 미술실 책상 위."
 prompt_text = "창문으로 내려가기"
 cutscene_speaker = "이설"
@@ -1064,6 +1070,22 @@ scale = Vector2(2, 2)
 
 [node name="SiwooPaintingZone" type="CollisionShape2D" parent="SiwooPainting"]
 shape = SubResource("RectangleShape2D_key_zone")
+
+
+[node name="SiwooPaintingNear" type="Area2D" parent="SiwooPainting"]
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("17_proximity")
+skip_if_flag = "read_siwoo_painting"
+grants_flag = "read_siwoo_painting"
+line_speaker = "이설"
+lines = PackedStringArray("(저 액자… 구석에 서명. 박시우.)", "(나무 그늘 밑에 작은 글씨… '도와줘'?)", "(시우… 작년 우리 반이었던 그 시우다.)")
+line_emotions = PackedStringArray("suspicion", "fear", "fear")
+
+
+[node name="SiwooPaintingNearZone" type="CollisionShape2D" parent="SiwooPainting/SiwooPaintingNear"]
+position = Vector2(-60, -60)
+shape = SubResource("RectangleShape2D_paint_near")
 
 
 [node name="Mark_Belongings" type="Polygon2D" parent="WallGlow/Marks"]

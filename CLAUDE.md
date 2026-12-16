@@ -176,6 +176,7 @@ main_menu → intro(프롤로그, `scripts/ui/intro.gd`의 `SCRIPT_NODES`: `stre
 - 방 선택 기준은 강제 동선에서의 우회 거리(#350, 진행 필수 +1500px·단서 +1800px 이하, 도달 격자 BFS로 잰다).
 - **스토리 단서끼리 상호작용 존이 겹치면 안 된다**(`CLUE_GAP` 56, `verify_props`) — 겹치면 하나를 영영 못 집는다.
 - 2층 머리(#438·#451·#459): `keep_after_pickup`(주워도 노드를 남기고 판정만 `set_deferred`로 끈다), 근접 클로즈업 `proximity_reveal.gd`(E 없이, `lines`를 한꺼번에 `request_speech`, `skip_if_flag`, `_exit_tree`에서 클로즈업을 내린다).
+- **놓치면 이야기가 끊기는 장면은 근접 공개로 강제한다**(스토리 v2): 4층 시우 그림(`SiwooPaintingNear`)·1층 사진 벽(`PhotoWallNear`, 존 = 수위실 전체 — 방을 옮기면 같이). `proximity_reveal`의 `grants_flag`가 플래그를 세우고 `line_speakers`로 지문·이설을 섞는다. 4층 창문은 `required_flag = heard_confession`(2막 건너뛰기 방지). 스모크 `_check_story_v2_reveals`.
 - **엔딩 3종**(#353, 현관에서 `game_state.ending_kind(reported)`): 히든 **쉬는 시간**(실종 셋 `found_*` + 시우 셋 `read_*`) > 신고 **어른들의 일**(은폐 증거 하나 이상 + 현관 선택지 "신고한다") > 기본 **방과 후**. **단서를 지우면 조건 플래그도 같이 줄일 것**(얻을 수 없는 플래그가 남으면 히든이 닫힌다).
   - 결과는 `SceneTree` 메타(`ending_kind`·`clue_score`)로 넘기고 `ending.gd`가 읽고 **바로 지운다**. 결과 화면(`ending_result`)은 static `pending_kind`/`pending_score`를 읽고 비운다.
   - **층별 진행도 표**(`game_state.gd`의 `TRUE_ENDING_BY_FLOOR`·`REPORT_ENDING_BY_FLOOR`)는 단서가 실제로 놓인 층에 적는다(#665) — 단서를 다른 층으로 옮기면 같이 고친다. `verify_progression`이 본다.

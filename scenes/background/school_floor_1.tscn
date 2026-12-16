@@ -1,4 +1,4 @@
-[gd_scene load_steps=119 format=3]
+[gd_scene load_steps=121 format=3]
 
 [ext_resource type="Script" path="res://scripts/interactions/pickup_item.gd" id="2_pickup"]
 [ext_resource type="Script" path="res://scripts/interactions/interactable.gd" id="3_interactable"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/interactions/sliding_door.gd" id="6_sliding"]
 [ext_resource type="Script" path="res://scripts/game/room_lights.gd" id="7_roomlights"]
 [ext_resource type="Script" path="res://scripts/game/interact_marks.gd" id="8_marks"]
+[ext_resource type="Script" path="res://scripts/interactions/proximity_reveal.gd" id="17_proximity"]
 [ext_resource type="Texture2D" path="res://assets/tiles/floor_board.png" id="tex_floor_board"]
 [ext_resource type="Texture2D" path="res://assets/tiles/floor_cement.png" id="tex_floor_cement"]
 [ext_resource type="Texture2D" path="res://assets/tiles/obj_bed.png" id="tex_obj_bed"]
@@ -68,6 +69,9 @@ size = Vector2(48, 48)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_near_zone"]
 size = Vector2(240, 240)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_room_near"]
+size = Vector2(388, 344)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_door_zone"]
 size = Vector2(140, 60)
@@ -1404,6 +1408,22 @@ scale = Vector2(2, 2)
 
 [node name="PhotoWallZone" type="CollisionShape2D" parent="PhotoWall"]
 shape = SubResource("RectangleShape2D_key_zone")
+
+
+[node name="PhotoWallNear" type="Area2D" parent="PhotoWall"]
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("17_proximity")
+skip_if_flag = "saw_photo_wall"
+grants_flag = "saw_photo_wall"
+line_speakers = PackedStringArray("", "", "", "이설", "이설", "이설")
+lines = PackedStringArray("벽 한 면이 사진으로 덮여 있다. 가운데는 시우 — '시우야, 생일 축하해.'", "둘레에 학생 사진들. 세 장에 붉은 X. 강유진, 임나연, 조민혁.", "그리고 X가 아직 없는 붉은 동그라미 하나. 작년 체육대회 반 사진에서 오려 낸 얼굴.", "…나?", "(나 시우한테 아무것도 안 했는데.)", "(…아무것도 안 했어. 그게 다야.)")
+line_emotions = PackedStringArray("", "", "", "fear", "fear", "fear")
+
+
+[node name="PhotoWallNearZone" type="CollisionShape2D" parent="PhotoWall/PhotoWallNear"]
+position = Vector2(110, -162)
+shape = SubResource("RectangleShape2D_room_near")
 
 
 [node name="Mark_JanitorSafe" type="Polygon2D" parent="WallGlow/Marks"]

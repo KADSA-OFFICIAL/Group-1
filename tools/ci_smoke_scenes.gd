@@ -69,6 +69,7 @@ func _run() -> void:
 	await _check_room_light_los()
 	await _check_clue_shuffle()
 	await _check_pickup_janitor()
+	await _check_story_v2_reveals()
 	await _check_jumpscare()
 	await _check_caught_during_fade()
 	await _check_yard_no_checkpoint()
@@ -1240,6 +1241,69 @@ func _check_pickup_janitor() -> void:
 		_fault("플레이어가 아이템을 못 주웠다: items=%s flags=%s" % [gs.items, gs.flags])
 	for n in [pick, jan, pl, gs]:
 		n.free()
+	await process_frame
+
+
+## 스토리 v2 구조(`docs/story-v2.md` 9절). 놓치면 이야기가 끊기는 장면을 강제한다.
+##   1. 4층 창문은 수위 혼잣말(`heard_confession`) 전에는 안 열린다 — 국어책을 들고 있어도.
+##   2. 시우 그림·1층 사진 벽은 다가서기만 해도 대사가 나오고 플래그가 선다(줄마다 화자).
+func _check_story_v2_reveals() -> void:
+	var stub_script := GDScript.new()
+	stub_script.source_code = "extends Node\nvar flags: Array = []\nvar notices: Array = []\nvar speech: Array = []\nfunc has_item(_i) -> bool:\n\treturn true\nfunc has_flag(f) -> bool:\n\treturn f in flags\nfunc set_flag(f) -> void:\n\tif not f in flags:\n\t\tflags.append(f)\nfunc request_notice(m) -> void:\n\tnotices.append(m)\nfunc request_notice_sentences(m) -> void:\n\tnotices.append(m)\nfunc request_speech(s, m, _e = \"\") -> void:\n\tspeech.append([s, m])\n"
+	stub_script.reload()
+	var gs := Node.new()
+	gs.set_script(stub_script)
+	gs.add_to_group("game_state")
+	root.add_child(gs)
+	var pl := CharacterBody2D.new()
+	root.add_child(pl)
+
+	# 1. 창문 잠금
+	var f4: Node = (load("res://scenes/background/school_floor_4.tscn") as PackedScene).instantiate()
+	var win: Node = f4.get_node_or_null("PrepWindowEscape")
+	if win == null or String(win.get("required_flag")) != "heard_confession":
+		_fault("스토리 v2: 4층 창문에 required_flag(heard_confession)가 없다")
+	else:
+		root.add_child(f4)
+		win.call("interact", pl)
+		if bool(win.get("_played")) or gs.notices.is_empty():
+			_fault("스토리 v2: 혼잣말 전인데 창문이 열린다(2막 건너뛰기)")
+		else:
+			_ok("스토리 v2: 창문은 혼잣말 뒤에만")
+		# 2. 시우 그림 근접 공개
+		var near: Node = f4.get_node_or_null("SiwooPainting/SiwooPaintingNear")
+		if near == null:
+			_fault("스토리 v2: 시우 그림 근접 공개(SiwooPaintingNear)가 없다")
+		else:
+			near.call("_on_entered", pl)
+			if not gs.flags.has("read_siwoo_painting") or gs.speech.is_empty():
+				_fault("스토리 v2: 시우 그림에 다가가도 플래그·대사가 없다 (flags %s)" % [gs.flags])
+			else:
+				_ok("스토리 v2: 시우 그림 근접 공개")
+		root.remove_child(f4)
+	f4.free()
+
+	# 3. 사진 벽 — 지문과 이설 말이 섞인다
+	gs.speech.clear()
+	gs.notices.clear()
+	var f1: Node = (load("res://scenes/background/school_floor_1.tscn") as PackedScene).instantiate()
+	var pw: Node = f1.get_node_or_null("PhotoWall/PhotoWallNear")
+	if pw == null:
+		_fault("스토리 v2: 사진 벽 근접 공개(PhotoWallNear)가 없다")
+	else:
+		root.add_child(f1)
+		pw.call("_on_entered", pl)
+		var lines: PackedStringArray = pw.get("lines")
+		if not gs.flags.has("saw_photo_wall") or gs.notices.is_empty() or gs.speech.is_empty() \
+				or gs.notices.size() + gs.speech.size() != lines.size() or String(gs.speech[0][0]) != "이설":
+			_fault("스토리 v2: 사진 벽 공개가 어긋난다 (flags %s, 지문 %d, 대사 %s)"
+				% [gs.flags, gs.notices.size(), gs.speech])
+		else:
+			_ok("스토리 v2: 사진 벽 근접 공개(지문 %d + 이설 %d)" % [gs.notices.size(), gs.speech.size()])
+		root.remove_child(f1)
+	f1.free()
+	pl.free()
+	gs.free()
 	await process_frame
 
 

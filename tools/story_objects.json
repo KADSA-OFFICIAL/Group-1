@@ -17,7 +17,9 @@
    "body": "[node name=\"PhotoWall\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(250, 1500)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"3_interactable\")\nmessage = \"벽 한 면이 사진으로 덮여 있다. 가운데는 시우 — '시우야, 생일 축하해.' 둘레에 학생 사진들. 세 장에 붉은 X. 강유진, 임나연, 조민혁. 그리고 X가 아직 없는 붉은 동그라미 하나. 작년 체육대회 반 사진에서 오려 낸 얼굴. …나다.\"\nprompt_text = \"사진벽 보기\"\ngrants_flag = \"saw_photo_wall\"\n\n",
    "kids": [
     "[node name=\"PhotoWallVisual\" type=\"Polygon2D\" parent=\"PhotoWall\"]\nz_index = 1\ncolor = Color(0.3, 0.25, 0.2, 1)\npolygon = PackedVector2Array(-16, -10, 16, -10, 16, 10, -16, 10)\n\n",
-    "[node name=\"PhotoWallZone\" type=\"CollisionShape2D\" parent=\"PhotoWall\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n\n"
+    "[node name=\"PhotoWallZone\" type=\"CollisionShape2D\" parent=\"PhotoWall\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n\n",
+    "[node name=\"PhotoWallNear\" type=\"Area2D\" parent=\"PhotoWall\"]\ncollision_layer = 0\ncollision_mask = 1\nscript = ExtResource(\"17_proximity\")\nskip_if_flag = \"saw_photo_wall\"\ngrants_flag = \"saw_photo_wall\"\nline_speakers = PackedStringArray(\"\", \"\", \"\", \"이설\", \"이설\", \"이설\")\nlines = PackedStringArray(\"벽 한 면이 사진으로 덮여 있다. 가운데는 시우 — '시우야, 생일 축하해.'\", \"둘레에 학생 사진들. 세 장에 붉은 X. 강유진, 임나연, 조민혁.\", \"그리고 X가 아직 없는 붉은 동그라미 하나. 작년 체육대회 반 사진에서 오려 낸 얼굴.\", \"…나?\", \"(나 시우한테 아무것도 안 했는데.)\", \"(…아무것도 안 했어. 그게 다야.)\")\nline_emotions = PackedStringArray(\"\", \"\", \"\", \"fear\", \"fear\", \"fear\")\n\n",
+    "[node name=\"PhotoWallNearZone\" type=\"CollisionShape2D\" parent=\"PhotoWall/PhotoWallNear\"]\nposition = Vector2(110, -162)\nshape = SubResource(\"RectangleShape2D_room_near\")\n\n"
    ]
   },
   "StudentCards": {
@@ -151,7 +153,9 @@
    "body": "[node name=\"SiwooPainting\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(2290, 1620)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"3_interactable\")\nmessage = \"벽에 걸린 액자. 구석에 작게 적힌 서명 — 박시우. 나무 그늘 아래에 붓끝으로 눌러 쓴 작은 글씨가 있다. — 도와줘. (시우… 작년 우리 반이었던 그 시우다.)\"\nprompt_text = \"그림 보기\"\ngrants_flag = \"read_siwoo_painting\"\n\n",
    "kids": [
     "[node name=\"SiwooPaintingVisual\" type=\"Polygon2D\" parent=\"SiwooPainting\"]\nz_index = 1\ncolor = Color(0.35, 0.3, 0.45, 1)\npolygon = PackedVector2Array(-14, -12, 14, -12, 14, 12, -14, 12)\n\n",
-    "[node name=\"SiwooPaintingZone\" type=\"CollisionShape2D\" parent=\"SiwooPainting\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n\n"
+    "[node name=\"SiwooPaintingZone\" type=\"CollisionShape2D\" parent=\"SiwooPainting\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n\n",
+    "[node name=\"SiwooPaintingNear\" type=\"Area2D\" parent=\"SiwooPainting\"]\ncollision_layer = 0\ncollision_mask = 1\nscript = ExtResource(\"17_proximity\")\nskip_if_flag = \"read_siwoo_painting\"\ngrants_flag = \"read_siwoo_painting\"\nline_speaker = \"이설\"\nlines = PackedStringArray(\"(저 액자… 구석에 서명. 박시우.)\", \"(나무 그늘 밑에 작은 글씨… '도와줘'?)\", \"(시우… 작년 우리 반이었던 그 시우다.)\")\nline_emotions = PackedStringArray(\"suspicion\", \"fear\", \"fear\")\n\n",
+    "[node name=\"SiwooPaintingNearZone\" type=\"CollisionShape2D\" parent=\"SiwooPainting/SiwooPaintingNear\"]\nposition = Vector2(-60, -60)\nshape = SubResource(\"RectangleShape2D_paint_near\")\n\n"
    ]
   },
   "Belongings": {
