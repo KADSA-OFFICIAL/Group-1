@@ -23,6 +23,11 @@ extends Control
 const ALERT_RANGE := 480.0
 ## 이 안으로 들어오면 최대 진하기.
 const CLOSE_RANGE := 260.0
+## 이 안이면 **눈으로 보인다**고 친다. 시야 마스크는 195px까지 투명하고 389px에서
+## 완전히 검다(`wall_fade_mask.gd`). 예전에는 "화면 안"이면 껐는데 화면(줌 1.25에
+## 월드 1280x720)이 마스크보다 훨씬 넓어서, 좌우 389~480px로 다가오는 수위는
+## 어둠에 가려 안 보이는데 화살표도 꺼지는 사각지대였다.
+const VISIBLE_RANGE := 300.0
 ## 진하기가 따라붙는 속도. 튀지 않게 한다.
 const FADE_SPEED := 3.5
 ## 추격 중 맥동 주기(초)와 세기.
@@ -90,9 +95,10 @@ func _measure() -> float:
 	var d := to.length()
 	if d > ALERT_RANGE or d < 1.0:
 		return 0.0
-	# 수위가 화면 안에 들어왔으면 눈으로 보이므로 화살표는 필요 없다(#775).
+	# 수위가 **시야 마스크 안**에 들어왔으면 눈으로 보이므로 화살표는 필요 없다(#775).
+	# 화면 안이어도 마스크 밖 어둠이면 안 보이므로 화살표를 남긴다.
 	var canvas := get_viewport().get_canvas_transform()
-	if get_viewport_rect().has_point(canvas * _janitor.global_position):
+	if d <= VISIBLE_RANGE and get_viewport_rect().has_point(canvas * _janitor.global_position):
 		return 0.0
 	_dir = to / d
 	_origin = canvas * _player.global_position

@@ -65,6 +65,7 @@ func _run() -> void:
 	await _check_sentence_split()
 	await _check_artroom_intro()
 	await _check_ink_throw()
+	await _check_janitor_reach_and_alert()
 	await _check_catch_through_wall()
 	await _check_room_light_los()
 	await _check_clue_shuffle()
@@ -1199,6 +1200,74 @@ func _check_ink_throw() -> void:
 		else:
 			_ok("잉크 피격이 수색·방 진입을 끊는다")
 
+	main.free()
+	await process_frame
+
+
+## 수위 버그 두 가지.
+##   1. 방 깊은 곳에서도 복도로 나오는 길을 찾는다. 가장 가까운 복도 칸을 반경
+##      175px(`NEAREST_RINGS`) 안에서만 찾던 때는 못 찾으면 자기 칸을 돌려줘 경로가
+##      제자리 한 점이 됐고, 막힘 판정에도 안 걸려 영영 멈췄다.
+##   2. 접근 화살표는 "화면 안"이 아니라 "시야 마스크 안"에서만 꺼진다. 화면은 마스크
+##      (389px)보다 넓어 좌우 389~480px의 수위가 안 보이는데 화살표도 꺼졌다.
+func _check_janitor_reach_and_alert() -> void:
+	var main: Node = (load(MAIN) as PackedScene).instantiate()
+	root.add_child(main)
+	for _i in 8:
+		await process_frame
+	main.call("travel_to", 3)
+	if not await _until(func() -> bool: return not bool(main.get("changing_floor")), 6.0):
+		_fault("수위 버그: 3층 전환이 끝나지 않는다")
+		main.free()
+		return
+	var player := main.get_node_or_null("Player") as Node2D
+	var jan := main.get_node_or_null("Janitor") as Node2D
+	if player == null or jan == null or not bool(jan.get("grid_ready")):
+		_fault("수위 버그: Player/Janitor/격자가 준비되지 않았다")
+		main.free()
+		return
+
+	# 1. 걸을 수 있는 칸 어디서든 가장 가까운 복도 칸이 정말 복도 칸이다.
+	var grid: AStarGrid2D = jan.get("astar_grid")
+	var lookup: Dictionary = jan.get("corridor_lookup")
+	var size: Vector2i = jan.get("grid_size")
+	var bad := 0
+	var first_bad := Vector2.ZERO
+	for y in range(0, size.y, 6):
+		for x in range(0, size.x, 6):
+			var c := Vector2i(x, y)
+			if grid.is_point_solid(c):
+				continue
+			var at: Vector2 = jan.call("_cell_center", c)
+			var got: Vector2i = jan.call("_nearest_corridor_cell", at)
+			if not lookup.has(got):
+				bad += 1
+				if bad == 1:
+					first_bad = at
+	if bad > 0:
+		_fault("수위 버그: 복도로 못 나오는 자리 %d곳 (예: %s) — 제자리에 멈춘다" % [bad, first_bad])
+	else:
+		_ok("수위: 어디서든 복도로 나오는 길")
+
+	# 2. 화면 안이지만 어둠 속(420px 옆)이면 화살표가 뜬다.
+	var alert: Node = main.get_node_or_null("HUD/Root/JanitorAlert")
+	if alert == null:
+		_fault("수위 버그: JanitorAlert가 없다")
+	else:
+		jan.set("blind_timer", 3.0)
+		jan.global_position = player.global_position + Vector2(420, 0)
+		await process_frame
+		var near := float(alert.call("_measure"))
+		jan.global_position = player.global_position + Vector2(120, 0)
+		await process_frame
+		var seen := float(alert.call("_measure"))
+		if near <= 0.0:
+			_fault("수위 버그: 420px 옆 어둠 속 수위에 화살표가 안 뜬다(사각지대)")
+		elif seen > 0.0:
+			_fault("수위 버그: 120px 앞에 보이는 수위에도 화살표가 뜬다")
+		else:
+			_ok("수위: 접근 화살표는 시야 마스크 밖에서만")
+		jan.set("blind_timer", 0.0)
 	main.free()
 	await process_frame
 
