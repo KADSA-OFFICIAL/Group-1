@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/background/school_floor_4.tscn" id="1_floor"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
@@ -11,6 +11,17 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="9_pause_menu"]
 [ext_resource type="PackedScene" path="res://scenes/ui/jumpscare.tscn" id="10_jumpscare"]
 [ext_resource type="PackedScene" path="res://scenes/ui/journal_panel.tscn" id="11_journal"]
+[ext_resource type="Script" path="res://scripts/ui/fear_fx.gd" id="12_fear_fx"]
+[ext_resource type="Shader" path="res://assets/shaders/vignette.gdshader" id="13_vignette"]
+[ext_resource type="Shader" path="res://assets/shaders/film_grain.gdshader" id="14_grain"]
+[ext_resource type="AudioStream" path="res://assets/audio/heartbeat.wav" id="15_heartbeat"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vignette"]
+shader = ExtResource("13_vignette")
+shader_parameter/strength = 0.3
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_grain"]
+shader = ExtResource("14_grain")
 
 [node name="Main" type="Node2D"]
 script = ExtResource("3_floor_manager")
@@ -41,6 +52,34 @@ follow_viewport_enabled = true
 scale = Vector2(2, 2)
 texture = ExtResource("7_fade_mask")
 script = ExtResource("8_fade_mask")
+
+[node name="FearFX" type="CanvasLayer" parent="."]
+; 공포 연출(심장 박동·비네팅·그레인). layer 2 = 플레이어 시각과 같은 층이고 Player보다
+; 뒤에 선언해 그 위에 그린다. HUD(3)는 덮지 않는다 — 자막·표시에 그레인이 끼면 읽기 어렵다.
+layer = 2
+script = ExtResource("12_fear_fx")
+
+[node name="Vignette" type="ColorRect" parent="FearFX"]
+material = SubResource("ShaderMaterial_vignette")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Grain" type="ColorRect" parent="FearFX"]
+material = SubResource("ShaderMaterial_grain")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Heartbeat" type="AudioStreamPlayer" parent="FearFX"]
+stream = ExtResource("15_heartbeat")
+bus = &"SFX"
 
 [node name="GameState" type="Node" parent="."]
 script = ExtResource("4_game_state")
