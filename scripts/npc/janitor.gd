@@ -864,7 +864,7 @@ func _nearest_cell(point: Vector2, corridor_only: bool) -> Vector2i:
 	# 테두리 안에서 못 찾았다(방 깊은 곳, 복도에서 175px 넘게). 예전에는 **자기 칸을
 	# 그대로** 돌려줘 경로가 제자리 한 점이 됐다 — 이동이 없으니 막힘 판정
 	# (`STUCK_SECONDS`)에도 안 걸려 영영 그 자리에 섰다. 전부 훑어 가장 가까운 칸을 쓴다.
-	# 드물게(방 깊은 곳에서 다시 짤 때만) 불리므로 비용은 괜찮다.
+	# 드물게(방 깊은 곳에서 다시 짤 때만) 불리므로 비용은 문제없다.
 	var far_best := cell
 	var far_distance := INF
 	if corridor_only:
