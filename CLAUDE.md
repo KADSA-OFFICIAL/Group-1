@@ -132,6 +132,7 @@ main_menu → intro(프롤로그, `scripts/ui/intro.gd`의 `SCRIPT_NODES`: `stre
 
 - 3·2·1층에서 활동한다. 4층(`JANITOR_FREE_FLOOR`)·운동장은 없다(`_janitor_active`). 같은 노드를 층마다 재사용한다 — 층을 옮기면 상태(수색·방 진입)를 초기화한다.
 - 스프라이트 시트(`gen_janitor_sprites.py`): 행 = 방향(`ROW_DOWN/LEFT/RIGHT/UP`과 맞출 것), 열 = 걸음, 이동 거리로 굴린다. `Body`는 레이어 0(어둠을 받아야 시야 밖에서 안 보인다). 잉크는 `modulate`로 죽인다.
+- `_nearest_cell`은 테두리 탐색(`NEAREST_RINGS`)에서 못 찾으면 전체를 훑는다 — 자기 칸을 돌려주면 제자리 경로로 영영 멈춘다. F3 디버그는 `OS.is_debug_build()`에서만.
 - 순찰: 문 앞 대기 지점을 이은 고정 루트 왕복(복도 전용 `patrol_grid`), 문마다 멈추고 `SWEEP_CHANCE`(32%)로 방에 들어가 둘러본다(#321 — 방이 완전 안전지대가 되지 않게). 진입·복귀는 전체 `astar_grid`. 막히면 포기(`STUCK_SECONDS`).
 - **추격 속도(240)는 플레이어(320)보다 눈에 띄게 느려야 한다**(#341).
 - **붙잡기 규칙**(#799·#807): 플레이어가 설 수 있는 자리는 전부 붙잡을 수 있어야 한다. A* 칸 12.5px, 큰 연결 성분 밖 칸은 막고, 목표 칸은 목표가 보이는 칸, 경로 끝에 목표를 덧붙여 밀고 들어간다. `CONTACT_DISTANCE` 36 + **중심선 광선이 벽에 안 막혔을 때만**(`_can_catch`, `PropBodies`는 뚫음). `verify_janitor_route`의 `check_catch`가 같은 조건 — 집기 배치를 바꾸면 돌릴 것.
@@ -139,7 +140,7 @@ main_menu → intro(프롤로그, `scripts/ui/intro.gd`의 `SCRIPT_NODES`: `stre
 - 소리·대사: 위치가 정보인 소리(발소리·열쇠·문)는 `AudioStreamPlayer2D`. 상황마다 대사 풀을 두고 `_pick()`이 바로 앞 문장만 피한다. 소리 단서는 지문 톤(화자 없음), 수위 대사는 담담한 말투(화자 '수위'). 하단 알림 텍스트를 소리와 병행한다.
 - 붙잡히면 **사망** 게임 오버(#412) + 점프스케어(#662, `jumpscare.tscn`, CanvasLayer 5): `hud.cut_to_last_line()`으로 자막 대기열을 끊고(#835) `await_last_line_typed()`(#806)를 기다린 뒤 `GAME_OVER_LINE_HOLD`. 끝나면 얼굴만 치우고 검은 바탕을 남긴 채 게임 오버 씬으로 컷.
 - **층 전환 중 붙잡히면 전환을 끊는다**(#803, `_floor_tween` kill, `game_over_active` 확인).
-- 접근 화살표(#327·#739·#775, `HUD/Root/JanitorAlert`, `janitor_alert.gd`): 480px 안(`ALERT_RANGE`), 화면 안에 보이면 끈다. **도트 그림**(`gen_alert_arrow.py`, 회색조 + `modulate`, 8방향 두 장을 90도 배수로만 회전, 정수 4배 Nearest). 기준점은 화면 위 플레이어 자리. **HUD 표시는 매끈한 벡터 도형이 전부 거절됐다 — 도트로 굽는 것부터 생각할 것.**
+- 접근 화살표(#327·#739·#775, `HUD/Root/JanitorAlert`, `janitor_alert.gd`): 480px 안(`ALERT_RANGE`), **시야 마스크 안(`VISIBLE_RANGE` 300)이고 화면 안**일 때만 끈다(화면만 보면 389~480px가 사각지대였다). **도트 그림**(`gen_alert_arrow.py`, 회색조 + `modulate`, 8방향 두 장을 90도 배수로만 회전, 정수 4배 Nearest). 기준점은 화면 위 플레이어 자리. **HUD 표시는 매끈한 벡터 도형이 전부 거절됐다 — 도트로 굽는 것부터 생각할 것.**
 
 ### 4층 도입부 (`build_intro()`, `scripts/game/art_room_intro.gd`)
 

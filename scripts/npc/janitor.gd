@@ -861,7 +861,29 @@ func _nearest_cell(point: Vector2, corridor_only: bool) -> Vector2i:
 					best = probe
 		if best.x >= 0:
 			return best
-	return cell
+	# 테두리 안에서 못 찾았다(방 깊은 곳, 복도에서 175px 넘게). 예전에는 **자기 칸을
+	# 그대로** 돌려줘 경로가 제자리 한 점이 됐다 — 이동이 없으니 막힘 판정
+	# (`STUCK_SECONDS`)에도 안 걸려 영영 그 자리에 섰다. 전부 훑어 가장 가까운 칸을 쓴다.
+	# 드물게(방 깊은 곳에서 다시 짤 때만) 불리므로 비용은 문제없다.
+	var far_best := cell
+	var far_distance := INF
+	if corridor_only:
+		for probe in corridor_lookup.keys():
+			var d := _cell_center(probe).distance_squared_to(point)
+			if d < far_distance:
+				far_distance = d
+				far_best = probe
+	else:
+		for y in grid_size.y:
+			for x in grid_size.x:
+				var probe := Vector2i(x, y)
+				if astar_grid.is_point_solid(probe):
+					continue
+				var d := _cell_center(probe).distance_squared_to(point)
+				if d < far_distance:
+					far_distance = d
+					far_best = probe
+	return far_best
 
 
 func _spawn_away_from(player_position: Vector2) -> void:
@@ -1601,6 +1623,9 @@ func _clear_ray(from: Vector2, to: Vector2) -> bool:
 ## project.godot에 입력 액션을 추가하지 않으려고 키코드를 직접 본다
 ## (사용자 미커밋 변경이 있는 파일이라 건드리지 않는다).
 func _input(event: InputEvent) -> void:
+	# 배포 빌드에서는 끈다 — 수위 경로·시야가 그대로 드러나 게임이 깨진다.
+	if not OS.is_debug_build():
+		return
 	if event is InputEventKey and event.pressed and not event.echo \
 			and event.keycode == KEY_F3:
 		debug_draw = not debug_draw
