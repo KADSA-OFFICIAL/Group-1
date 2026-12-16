@@ -133,6 +133,7 @@ main_menu → intro(프롤로그, `scripts/ui/intro.gd`의 `SCRIPT_NODES`: `stre
 - 3·2·1층에서 활동한다. 4층(`JANITOR_FREE_FLOOR`)·운동장은 없다(`_janitor_active`). 같은 노드를 층마다 재사용한다 — 층을 옮기면 상태(수색·방 진입)를 초기화한다.
 - 스프라이트 시트(`gen_janitor_sprites.py`): 행 = 방향(`ROW_DOWN/LEFT/RIGHT/UP`과 맞출 것), 열 = 걸음, 이동 거리로 굴린다. `Body`는 레이어 0(어둠을 받아야 시야 밖에서 안 보인다). 잉크는 `modulate`로 죽인다.
 - 순찰: 문 앞 대기 지점을 이은 고정 루트 왕복(복도 전용 `patrol_grid`), 문마다 멈추고 `SWEEP_CHANCE`(32%)로 방에 들어가 둘러본다(#321 — 방이 완전 안전지대가 되지 않게). 진입·복귀는 전체 `astar_grid`. 막히면 포기(`STUCK_SECONDS`).
+- **공포 연출**(`FearFX`, `main.tscn`의 CanvasLayer 2 — Player 뒤에 선언해 그 위, HUD 아래, `scripts/ui/fear_fx.gd`): 수위 거리·추격으로 `fear`(0~1)를 잡아 심장 박동(`heartbeat.wav`, `gen_sfx.py`) 간격·음량과 비네팅(`assets/shaders/vignette.gdshader`) 세기·반지름을 같이 움직인다. **그레인(`film_grain.gdshader`)은 어두운 입자만** — 밝은 입자를 섞으면 완전한 검정(#307)이 회색으로 들려 손전등 밖이 보인다. 4px 칸·초당 12번으로 도트 화면에 맞춘다. 스모크 `_check_fear_fx`.
 - **추격 속도(240)는 플레이어(320)보다 눈에 띄게 느려야 한다**(#341).
 - **붙잡기 규칙**(#799·#807): 플레이어가 설 수 있는 자리는 전부 붙잡을 수 있어야 한다. A* 칸 12.5px, 큰 연결 성분 밖 칸은 막고, 목표 칸은 목표가 보이는 칸, 경로 끝에 목표를 덧붙여 밀고 들어간다. `CONTACT_DISTANCE` 36 + **중심선 광선이 벽에 안 막혔을 때만**(`_can_catch`, `PropBodies`는 뚫음). `verify_janitor_route`의 `check_catch`가 같은 조건 — 집기 배치를 바꾸면 돌릴 것.
 - **은신은 못 봤을 때만 통한다**(#298) — 숨는 그 프레임에 추격 중이거나 보였으면 그 자리를 수색해 은신처를 연다(안에 있으면 끌어낸 뒤 붙잡는다). 직접 보이면 추격이 수색보다 우선.

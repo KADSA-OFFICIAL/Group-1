@@ -515,6 +515,23 @@ JANITOR_STEPS = {
 }
 
 
+def heartbeat() -> list[float]:
+    """쿵-쿵 한 번. 사인파 저음(첫 박 58Hz, 둘째 박 50Hz)에 빠른 감쇠, 음높이를 살짝
+    떨어뜨려 '눌리는' 느낌을 준다. 노이즈 없음 — 결정론적이고 다른 소리와 무관하다."""
+    def thump(seconds: float, hz0: float, hz1: float, amp: float) -> list[float]:
+        n = int(RATE * seconds)
+        out, phase = [], 0.0
+        for i in range(n):
+            t = i / n
+            hz = hz0 + (hz1 - hz0) * t
+            phase += hz / RATE
+            env = min(1.0, i / (RATE * 0.006)) * (1.0 - t) ** 3.2
+            out.append(math.sin(phase * math.tau) * env * amp)
+        return out
+    return mix(thump(0.22, 62.0, 44.0, 0.95),
+               chain(silence(0.17), thump(0.20, 54.0, 40.0, 0.62)))
+
+
 def build_all() -> dict[str, list[float]]:
     noise = Noise()
     sounds: dict[str, list[float]] = {}
@@ -621,6 +638,10 @@ def build_all() -> dict[str, list[float]]:
 
     # 점프스케어(#662) — 고정 시드라 공용 noise를 건드리지 않는다.
     sounds["jumpscare"] = jumpscare()
+
+    # 심장 박동 — 낮은 두 박(쿵-쿵). 노이즈를 안 쓰므로 공용 noise를 건드리지 않는다.
+    # `fear_fx.gd`가 수위와의 거리로 간격·음량을 바꿔 한 번씩 울린다.
+    sounds["heartbeat"] = heartbeat()
 
     return sounds
 

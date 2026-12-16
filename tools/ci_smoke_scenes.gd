@@ -65,6 +65,7 @@ func _run() -> void:
 	await _check_sentence_split()
 	await _check_artroom_intro()
 	await _check_ink_throw()
+	await _check_fear_fx()
 	await _check_catch_through_wall()
 	await _check_room_light_los()
 	await _check_clue_shuffle()
@@ -1199,6 +1200,56 @@ func _check_ink_throw() -> void:
 		else:
 			_ok("잉크 피격이 수색·방 진입을 끊는다")
 
+	main.free()
+	await process_frame
+
+
+## 공포 연출(심장 박동·비네팅·그레인). 수위가 멀면 조용하고, 가까우면 공포가 올라
+## 심장이 뛰고 비네팅이 조여든다. 4층(수위 없음)에서는 늘 0이다.
+func _check_fear_fx() -> void:
+	var main: Node = (load(MAIN) as PackedScene).instantiate()
+	root.add_child(main)
+	for _i in 8:
+		await process_frame
+	var fx: Node = main.get_node_or_null("FearFX")
+	if fx == null or fx.get_node_or_null("Vignette") == null or fx.get_node_or_null("Grain") == null \
+			or fx.get_node_or_null("Heartbeat") == null:
+		_fault("공포 연출: FearFX/Vignette/Grain/Heartbeat가 없다")
+		main.free()
+		return
+	var on_intro := float(fx.call("_measure"))
+	main.call("travel_to", 3)
+	if not await _until(func() -> bool: return not bool(main.get("changing_floor")), 6.0):
+		_fault("공포 연출: 3층 전환이 끝나지 않는다")
+		main.free()
+		return
+	var player := main.get_node("Player") as Node2D
+	var jan := main.get_node("Janitor") as Node2D
+	jan.set_physics_process(true)
+	jan.set("blind_timer", 30.0)   # 제자리에 세운다
+	jan.global_position = player.global_position + Vector2(1400, 0)
+	var far := float(fx.call("_measure"))
+	jan.global_position = player.global_position + Vector2(220, 0)
+	fx.set("fear", 0.0)
+	var beat: AudioStreamPlayer = fx.get_node("Heartbeat")
+	var played := false
+	for _i in 40:
+		fx.call("_process", 0.05)
+		played = played or beat.playing
+	var near := float(fx.get("fear"))
+	var mat := (fx.get_node("Vignette") as ColorRect).material as ShaderMaterial
+	var tight := float(mat.get_shader_parameter("inner")) < 0.3
+	if on_intro > 0.0:
+		_fault("공포 연출: 수위 없는 4층에서 공포가 %.2f다" % on_intro)
+	elif far > 0.0:
+		_fault("공포 연출: 1400px 밖 수위에 공포가 %.2f다" % far)
+	elif near < 0.6 or not played:
+		_fault("공포 연출: 220px 앞 수위인데 공포 %.2f, 심장 박동 %s" % [near, played])
+	elif not tight:
+		_fault("공포 연출: 공포가 올랐는데 비네팅이 안 조여든다")
+	else:
+		_ok("공포 연출: 거리에 따라 심장 박동·비네팅")
+	jan.set("blind_timer", 0.0)
 	main.free()
 	await process_frame
 
