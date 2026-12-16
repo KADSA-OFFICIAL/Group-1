@@ -1,10 +1,15 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/npc/janitor.gd" id="1_janitor_script"]
 [ext_resource type="AudioStream" path="res://assets/audio/janitor_step.wav" id="2_step"]
 [ext_resource type="AudioStream" path="res://assets/audio/keys.wav" id="3_keys"]
 [ext_resource type="AudioStream" path="res://assets/audio/ext/door_creak.wav" id="4_door"]
 [ext_resource type="Texture2D" path="res://assets/sprites/janitor_sheet.png" id="5_sheet"]
+[ext_resource type="Texture2D" path="res://assets/sprites/janitor_light.png" id="6_light"]
+[ext_resource type="Texture2D" path="res://assets/sprites/janitor_beam.png" id="7_beam"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_beam"]
+blend_mode = 1
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_janitor"]
 radius = 9.0
@@ -23,6 +28,24 @@ vframes = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CapsuleShape2D_janitor")
+
+[node name="Flashlight" type="PointLight2D" parent="."]
+color = Color(1, 0.9, 0.68, 1)
+energy = 0.85
+shadow_enabled = true
+shadow_filter = 1
+shadow_filter_smooth = 2.0
+texture = ExtResource("6_light")
+texture_scale = 2.6
+
+[node name="BeamLayer" type="CanvasLayer" parent="."]
+layer = 2
+follow_viewport_enabled = true
+
+[node name="Beam" type="Sprite2D" parent="BeamLayer"]
+modulate = Color(1, 0.9, 0.68, 0)
+material = SubResource("CanvasItemMaterial_beam")
+texture = ExtResource("7_beam")
 
 [node name="StepSound" type="AudioStreamPlayer2D" parent="."]
 bus = &"SFX"

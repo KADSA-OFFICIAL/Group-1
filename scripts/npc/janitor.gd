@@ -347,6 +347,15 @@ var step_count: int = 0
 @onready var step_sound: AudioStreamPlayer2D = $StepSound
 @onready var key_sound: AudioStreamPlayer2D = $KeySound
 @onready var door_sound: AudioStreamPlayer2D = $DoorSound
+## 수위 손전등. 바라보는 쪽으로 돌린다 — 어둠 속에서 빛이 먼저 벽·복도를 훑어
+## **어디서 오는지**를 보여 준다(소리는 위아래를 못 가린다, #327). 그림은
+## `tools/gen_janitor_light.py`. 세기는 플레이어 손전등(1.3)보다 낮게 둔다.
+@onready var flashlight: PointLight2D = $Flashlight
+## 시야 마스크(`WallFade`, 389px 밖은 완전히 검다) **위에** 그리는 빛줄기. 조명만으로는
+## 마스크가 덮어 마스크 밖 수위의 빛이 안 보인다 — 그게 정작 보여야 할 때다.
+## 마스크를 무시하므로 정보가 새지 않게 두 가지를 막는다: 빛줄기는 벽에 닿는 곳에서
+## 끊고(`_beam_reach`), 이설에게서 빛줄기 가운데가 벽에 가려 있으면 숨긴다.
+@onready var beam: Sprite2D = $BeamLayer/Beam
 
 
 func _enter_tree() -> void:
@@ -915,6 +924,7 @@ func _snap_route_to_position() -> void:
 # ── 이동 ─────────────────────────────────────────────────────────
 
 func _physics_process(delta: float) -> void:
+	_update_flashlight(delta)
 	if blind_timer > 0.0:
 		Sfx.set_chasing(false)
 		_hold_blinded(delta)
@@ -1506,6 +1516,68 @@ func _step_toward(target: Vector2, move_speed: float, delta: float) -> void:
 func _face(direction: Vector2) -> void:
 	if direction != Vector2.ZERO:
 		_facing = direction
+
+
+## 손전등 빛줄기가 바라보는 쪽을 따라간다. 갑자기 돌지 않게 각도를 보간한다.
+## 잉크를 맞으면(`blind`) 렌즈가 가려져 거의 꺼진 채 깜빡인다.
+const FLASHLIGHT_ENERGY := 0.85
+const FLASHLIGHT_TURN := 7.0
+## 빛줄기 그림의 배율(텍스처 반지름 128 x 2.6 ≈ 빛이 닿는 333px)과 진하기.
+const BEAM_SCALE := 2.6
+const BEAM_ALPHA := 0.30
+const BEAM_FADE := 5.0
+const BEAM_EDGE_ANGLE := 0.17   # 빛줄기 그림(`janitor_beam.png`) 반각 11도 + 번짐
+var _flicker: float = 0.0
+var _beam_alpha: float = 0.0
+
+func _update_flashlight(delta: float) -> void:
+	if flashlight == null:
+		return
+	flashlight.rotation = lerp_angle(flashlight.rotation, _facing.angle(),
+		minf(1.0, FLASHLIGHT_TURN * delta))
+	var dim := 1.0
+	if blind_timer > 0.0:
+		_flicker += delta
+		dim = 0.12 + 0.1 * signf(sin(_flicker * 23.0))
+	flashlight.energy = FLASHLIGHT_ENERGY * dim
+	_update_beam(delta, dim)
+
+
+func _update_beam(delta: float, dim: float) -> void:
+	if beam == null:
+		return
+	var dir := Vector2.from_angle(flashlight.rotation)
+	var full := 128.0 * BEAM_SCALE
+	var reach := _beam_reach(dir, full)
+	beam.global_position = global_position
+	beam.rotation = flashlight.rotation
+	# 벽에 닿으면 그만큼 줄인다(가로만 — 폭을 같이 줄이면 가까운 벽에서 실처럼 가늘어진다).
+	beam.scale = Vector2(BEAM_SCALE * reach / full, BEAM_SCALE)
+	var want := 0.0
+	if player != null and visible:
+		var mid := global_position + dir * reach * 0.5
+		if _clear_ray(player.global_position, mid):
+			want = BEAM_ALPHA * dim
+	_beam_alpha = move_toward(_beam_alpha, want, BEAM_FADE * delta)
+	beam.modulate.a = _beam_alpha
+
+
+## 빛줄기가 벽에 닿기까지의 거리. 집기는 빛이 넘어가는 것으로 친다(위에서 비춘다).
+func _beam_reach(dir: Vector2, full: float) -> float:
+	var exclude: Array[RID] = [get_rid()]
+	if player != null:
+		exclude.append(player.get_rid())
+	# 가운데와 양 가장자리 쪽(±BEAM_EDGE_ANGLE)으로 쏴서 **가장 짧은 것**을 쓴다.
+	# 가운데만 보면 복도(180px)에서 빛 가장자리가 벽 너머 어둠으로 번졌다.
+	var reach := full
+	var space := get_world_2d().direct_space_state
+	for a in [0.0, -BEAM_EDGE_ANGLE, BEAM_EDGE_ANGLE]:
+		var query := PhysicsRayQueryParameters2D.create(global_position,
+			global_position + dir.rotated(a) * full, WALL_MASK, exclude)
+		var hit := space.intersect_ray(query)
+		if not hit.is_empty():
+			reach = minf(reach, global_position.distance_to(hit.position))
+	return maxf(24.0, reach)
 
 
 ## 걸음 프레임을 이동 거리로 굴린다. 시간으로 굴리면 순찰(130)과 추격(290)에서

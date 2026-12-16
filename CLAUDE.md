@@ -133,6 +133,7 @@ main_menu → intro(프롤로그, `scripts/ui/intro.gd`의 `SCRIPT_NODES`: `stre
 - 3·2·1층에서 활동한다. 4층(`JANITOR_FREE_FLOOR`)·운동장은 없다(`_janitor_active`). 같은 노드를 층마다 재사용한다 — 층을 옮기면 상태(수색·방 진입)를 초기화한다.
 - 스프라이트 시트(`gen_janitor_sprites.py`): 행 = 방향(`ROW_DOWN/LEFT/RIGHT/UP`과 맞출 것), 열 = 걸음, 이동 거리로 굴린다. `Body`는 레이어 0(어둠을 받아야 시야 밖에서 안 보인다). 잉크는 `modulate`로 죽인다.
 - 순찰: 문 앞 대기 지점을 이은 고정 루트 왕복(복도 전용 `patrol_grid`), 문마다 멈추고 `SWEEP_CHANCE`(32%)로 방에 들어가 둘러본다(#321 — 방이 완전 안전지대가 되지 않게). 진입·복귀는 전체 `astar_grid`. 막히면 포기(`STUCK_SECONDS`).
+- **수위 손전등**(`Flashlight` PointLight2D + 마스크 위 빛줄기 `BeamLayer/Beam`, 그림 `gen_janitor_light.py`): 바라보는 쪽으로 돈다, 세기 0.85(< 플레이어 1.3), 잉크 맞으면 깜빡이며 거의 꺼진다. **빛줄기는 시야 마스크를 무시하므로** 벽에 닿는 곳에서 끊고(가운데·가장자리 광선 셋 중 최소) 이설에게서 가운데가 벽에 가리면 숨긴다 — 둘 중 하나라도 빼면 벽 너머 위치가 샌다. 스모크 `_check_janitor_flashlight`.
 - **추격 속도(240)는 플레이어(320)보다 눈에 띄게 느려야 한다**(#341).
 - **붙잡기 규칙**(#799·#807): 플레이어가 설 수 있는 자리는 전부 붙잡을 수 있어야 한다. A* 칸 12.5px, 큰 연결 성분 밖 칸은 막고, 목표 칸은 목표가 보이는 칸, 경로 끝에 목표를 덧붙여 밀고 들어간다. `CONTACT_DISTANCE` 36 + **중심선 광선이 벽에 안 막혔을 때만**(`_can_catch`, `PropBodies`는 뚫음). `verify_janitor_route`의 `check_catch`가 같은 조건 — 집기 배치를 바꾸면 돌릴 것.
 - **은신은 못 봤을 때만 통한다**(#298) — 숨는 그 프레임에 추격 중이거나 보였으면 그 자리를 수색해 은신처를 연다(안에 있으면 끌어낸 뒤 붙잡는다). 직접 보이면 추격이 수색보다 우선.
@@ -294,7 +295,7 @@ main_menu → intro(프롤로그, `scripts/ui/intro.gd`의 `SCRIPT_NODES`: `stre
   - 수위 순찰·문 배치·추격 격자, **방 집기 배치**를 바꿨으면 `verify_janitor_route.py`.
 - 씬이나 스크립트를 고쳤으면 **푸시 전에 `python3 tools/verify_scenes.py`**(load_steps·리소스 참조·노드 경로·형제 이름·`$NodePath`·벽↔차단체 1:1).
 - **생성기를 고쳤으면 그 생성기를 돌리고, 맵에 쓰이는 그림이면 `gen_floors.py`까지**. 생성기는 전부 결정론적이라 안 바꿨으면 diff가 없고, 스스로 검사한다:
-  `gen_tiles.py`(타일) · `gen_key_sprite.py` · `gen_item_sprites.py` · `gen_eye_key_sprite.py` · `gen_player_sprites.py` · `gen_janitor_sprites.py` · `gen_jumpscare_sprite.py` · `gen_furniture_sprites.py` · `import_ext_sprites.py`(외부 그림) · `gen_blood_splatter.py` · `gen_alert_arrow.py` · `gen_settings_icon.py` · `gen_ending_backgrounds.py` · `gen_sfx.py` · `gen_music.py` → `encode_music.py` · `import_ext_audio.py` · `gen_font_subsets.py`.
+  `gen_tiles.py`(타일) · `gen_key_sprite.py` · `gen_item_sprites.py` · `gen_eye_key_sprite.py` · `gen_player_sprites.py` · `gen_janitor_sprites.py` · `gen_jumpscare_sprite.py` · `gen_furniture_sprites.py` · `import_ext_sprites.py`(외부 그림) · `gen_blood_splatter.py` · `gen_alert_arrow.py` · `gen_janitor_light.py` · `gen_settings_icon.py` · `gen_ending_backgrounds.py` · `gen_sfx.py` · `gen_music.py` → `encode_music.py` · `import_ext_audio.py` · `gen_font_subsets.py`.
   새 PNG·wav·ogg면 Godot `--import`로 `.import`를 만들어 같이 커밋합니다.
 - 배치를 눈으로 보려면 `python3 tools/preview_scene.py <씬이름>`(폴리곤 배치만 — 게임 화면과 같지 않음).
 - 기하·좌표를 바꿨으면 해당 이슈에 맞는 임시 검증 스크립트로 대조합니다.
