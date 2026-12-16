@@ -24,6 +24,54 @@ const MAIN := "res://scenes/main/main.tscn"
 const INTRO := "res://scenes/ui/intro.tscn"
 const MENU := "res://scenes/ui/main_menu.tscn"
 const INK := "res://scenes/items/ink_projectile.tscn"
+## 잉크통은 한 번만 가져간다. 예전에는 던져서 인벤토리에서 빠진 뒤 다시 E를 누르면
+## 또 생겼다(무한 획득). 가져간 기록(`grants_flag`)이 있으면 층을 다시 불러도 없다.
+func _check_ink_take_once() -> void:
+	var f3: PackedScene = load("res://scenes/background/school_floor_3.tscn")
+	var floor3: Node = f3.instantiate() if f3 != null else null
+	var real: Node = floor3.get_node_or_null("InkCan") if floor3 != null else null
+	if real == null or not bool(real.get("take_once")) or String(real.get("grants_flag")).is_empty():
+		_fault("잉크통: 3층 InkCan이 take_once + grants_flag가 아니다")
+	if floor3 != null:
+		floor3.free()
+
+	var stub_script := GDScript.new()
+	stub_script.source_code = "extends Node\nvar items: Array = []\nvar flags: Array = []\nfunc has_item(i) -> bool:\n\treturn i in items\nfunc add_item(i) -> bool:\n\tif not i in items:\n\t\titems.append(i)\n\treturn true\nfunc set_flag(f) -> void:\n\tif f != \"\" and not f in flags:\n\t\tflags.append(f)\nfunc has_flag(f) -> bool:\n\treturn f in flags\nfunc request_notice(_m) -> void:\n\tpass\nfunc request_notice_sentences(_m) -> void:\n\tpass\n"
+	stub_script.reload()
+	var gs := Node.new()
+	gs.set_script(stub_script)
+	gs.add_to_group("game_state")
+	root.add_child(gs)
+
+	var can := Area2D.new()
+	can.set_script(load("res://scripts/interactions/interactable.gd"))
+	can.set("grants_item_id", "ink_can")
+	can.set("grants_flag", "took_ink_can")
+	can.set("take_once", true)
+	root.add_child(can)
+	can.call("interact", null)
+	if gs.items != ["ink_can"] or not can.is_queued_for_deletion():
+		_fault("잉크통: 가져간 뒤에도 남아 있다(items=%s)" % [gs.items])
+	await process_frame
+	gs.items.clear()   # 던졌다
+
+	var again := Area2D.new()
+	again.set_script(load("res://scripts/interactions/interactable.gd"))
+	again.set("grants_item_id", "ink_can")
+	again.set("grants_flag", "took_ink_can")
+	again.set("take_once", true)
+	root.add_child(again)
+	if again.is_queued_for_deletion():
+		_ok("잉크통은 한 번만 가져간다")
+	else:
+		_fault("잉크통: 가져간 기록이 있는데 다시 불렀을 때 또 있다(무한 획득)")
+	await process_frame
+	if is_instance_valid(again):
+		again.free()
+	gs.free()
+	await process_frame
+
+
 ## 판마다 바뀌는 단서·열쇠 자리(#794).
 const ClueShuffle = preload("res://scripts/game/clue_shuffle.gd")
 ## 문을 열고 닫는 데 주는 시간. `sliding_door.gd`의 `open_time`보다 넉넉해야 한다.
@@ -69,6 +117,7 @@ func _run() -> void:
 	await _check_room_light_los()
 	await _check_clue_shuffle()
 	await _check_pickup_janitor()
+	await _check_ink_take_once()
 	await _check_jumpscare()
 	await _check_caught_during_fade()
 	await _check_yard_no_checkpoint()
