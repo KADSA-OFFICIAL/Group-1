@@ -3004,7 +3004,7 @@ EXAMINE_LINES = {
     ],
     (C_LOCKER, "corridor"): [
         "복도 사물함이다. 몇 칸은 문이 아예 없다.",
-        "칸마다 붙은 이름표 중 다섯 장이 검은 테이프로 덮여 있다.",
+        "칸마다 붙은 이름표 중 세 장이 검은 테이프로 덮여 있다.",
         "누가 발로 찬 자국이 있다. 안쪽까지 우그러졌다.",
     ],
     (C_LOCKER, None): [
@@ -3082,7 +3082,7 @@ EXAMINE_LINES = {
         "용지함이 비었다. 마지막 출력 매수가 화면에 남아 있다.",
     ],
     (C_STALL, "toilet"): [
-        "칸막이 안쪽에 볼펜 낙서가 있다. 이름 다섯 개가 나란히 적혀 있다.",
+        "칸막이 안쪽에 볼펜 낙서가 있다. 이름 세 개가 나란히 적혀 있다.",
         "문고리가 안에서 부서져 있다.",
         "칸 안쪽 벽에 손톱으로 긁은 자국이 있다.",
         "문 아래 틈으로 먼지가 쓸려 들어가 있다. 오래 닫혀 있었다.",
@@ -4180,6 +4180,9 @@ def build_floor1():
                       ("RectangleShape2D_stair_zone", "Vector2(240, 56)"),
                       ("RectangleShape2D_key_zone", "Vector2(48, 48)"),
                       ("RectangleShape2D_near_zone", "Vector2(240, 240)"),
+                      # 수위실 안 전체(스토리 v2) — 들어서면 사진 벽을 본다. 방은
+                      # (1460,720)~(1880,1120) 고정(#794 사용자 결정)이라 손으로 잡는다.
+                      ("RectangleShape2D_room_near", "Vector2(388, 344)"),
                       ("RectangleShape2D_door_zone", "Vector2(140, 60)"),
                       ("RectangleShape2D_window_zone", "Vector2(170, 52)"),
                       ("RectangleShape2D_exam_zone",
@@ -4846,6 +4849,8 @@ def build_intro():
         # 준비실 연결문은 **세로 벽**에 있다 — 문 존도 세워야 한다(#591).
         ("RectangleShape2D_door_zone_v", "Vector2(60, 140)"),
         ("RectangleShape2D_key_zone", "Vector2(48, 48)"),
+        # 시우 그림 근접 공개(스토리 v2) — 국어책(필수)을 집으러 서는 자리까지 덮는다.
+        ("RectangleShape2D_paint_near", "Vector2(400, 320)"),
         ("RectangleShape2D_window_zone",
          "Vector2(" + str(WINDOW_ZONE[0]) + ", " + str(WINDOW_ZONE[1]) + ")"),
         ("RectangleShape2D_exam_zone",
@@ -4965,6 +4970,10 @@ def build_intro():
         "collision_mask = 0",
         'script = ExtResource("11_floorlink")',
         'required_item_id = "korean_book"',
+        # 수위의 혼잣말(2막)을 듣기 전에는 안 열린다(스토리 v2) — 건너뛰면 "니 반
+        # 애들"을 못 듣는다. 플레이어는 2막 동안 캐비닛에 묶여 있으므로 사실상 3막부터다.
+        'required_flag = "heard_confession"',
+        'flag_locked_message = "(창문 밖은 4층 높이다. 이런 데로 나갈 생각은 없어.)"',
         # 거절 문구는 **지금 뭘 해야 하는지**를 말한다 (#477). 전에는 "이러려고 온
         # 게 아니다"까지만 말해서, 책이 어디 있는지도 그것 말고 다른 길이 없다는 것도
         # 알려 주지 않았다 — 그동안 3막 유예는 계속 돌았다.
@@ -4987,9 +4996,11 @@ def build_intro():
         # 3층에 내려선 **뒤**의 대사(#700) — 원문 3-5의 마지막. 위층에서 수위가 돌아와
         # 빈 방을 확인한다. 간발의 차였다는 확인이 없으면 위험이 실제였는지 모른다.
         # 페이드가 다 걷힌 뒤에 나온다(`floor_manager._flush_arrival_speech`).
-        'arrival_speakers = PackedStringArray(\"\", \"수위\", \"이설\")',
-        'arrival_lines = PackedStringArray(\"머리 위, 미술실 쪽에서 문 여는 소리. 열쇠 꾸러미가 짤랑인다.\", \"…없구만. 당분간은 다시 안 오겠지.\", \"(조금만 늦었으면 진짜 큰일 날 뻔했다.)\")',
-        'arrival_emotions = PackedStringArray(\"\", \"\", \"fear\")',
+        # 스토리 v2(4-3): "…없구만" 뒤에 수위가 **내려온다** — 위층에 있다던 수위가 곧장
+        # 3층을 순찰하는 것이 어긋났다. 이어서 이설이 단서를 뒤질 이유를 말한다.
+        'arrival_speakers = PackedStringArray(\"\", \"수위\", \"\", \"이설\")',
+        'arrival_lines = PackedStringArray(\"머리 위, 미술실 쪽에서 문 여는 소리. 열쇠 꾸러미가 짤랑인다.\", \"…없구만.\", \"계단을 내려오는 발소리. 이쪽으로 온다.\", \"(나가는 것만 생각하자. …근데 \'니 반 애들\'. 그게 무슨 뜻인지 알아야 돼.)\")',
+        'arrival_emotions = PackedStringArray(\"\", \"\", \"\", \"fear\")',
         "cutscene_look_at = Vector2(1465, %s)" % n(IY0 + T + 10),
         "target_floor = 3",
         # 3층 도착지는 **교실1 창가**다. 가운데(2학년부, 1700)에 떨어뜨리면

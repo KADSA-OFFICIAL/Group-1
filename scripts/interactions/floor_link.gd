@@ -12,6 +12,15 @@ extends Area2D
 ## 이 아이템이 있어야 넘어갈 수 있다. 비우면 조건 없이 열린다.
 @export var required_item_id: String = ""
 @export_multiline var locked_message: String = "아직 갈 수 없다."
+## 이 플래그가 서야 넘어갈 수 있다(스토리 v2). 아이템보다 **먼저** 본다.
+##
+## 4층 창문은 수위의 혼잣말(2막, `heard_confession`)이 끝나야 열린다. 예전에는
+## 국어책으로 1막을 부른 뒤 숨지 않고 창문으로 나갈 수 있어 혼잣말을 통째로
+## 건너뛰었다 — v2에서는 그 장면이 이설이 단서를 뒤지는 이유("니 반 애들")라
+## 건너뛰면 이야기가 끊긴다. 이설도 수위가 "잠가야겠다"고 하기 전에는 창밖으로
+## 나갈 이유가 없다.
+@export var required_flag: String = ""
+@export_multiline var flag_locked_message: String = "아직 갈 수 없다."
 @export var prompt_text: String = "내려가기"
 ## 넘어가기 직전에 한 줄 띄운다. 층이 바뀌어도 HUD는 그대로라 알림이 살아남는다.
 @export_multiline var message: String = ""
@@ -75,6 +84,12 @@ var _played: bool = false
 
 func interact(_player: Node) -> void:
 	var game_state = get_tree().get_first_node_in_group("game_state")
+
+	if game_state != null and not required_flag.is_empty() \
+			and not game_state.call("has_flag", required_flag):
+		game_state.call("request_notice_sentences", flag_locked_message)
+		Sfx.play(&"door_locked")
+		return
 
 	if game_state != null and not required_item_id.is_empty() \
 			and not game_state.call("has_item", required_item_id):

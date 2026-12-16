@@ -1,4 +1,4 @@
-[gd_scene load_steps=119 format=3]
+[gd_scene load_steps=121 format=3]
 
 [ext_resource type="Script" path="res://scripts/interactions/pickup_item.gd" id="2_pickup"]
 [ext_resource type="Script" path="res://scripts/interactions/interactable.gd" id="3_interactable"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/interactions/sliding_door.gd" id="6_sliding"]
 [ext_resource type="Script" path="res://scripts/game/room_lights.gd" id="7_roomlights"]
 [ext_resource type="Script" path="res://scripts/game/interact_marks.gd" id="8_marks"]
+[ext_resource type="Script" path="res://scripts/interactions/proximity_reveal.gd" id="17_proximity"]
 [ext_resource type="Texture2D" path="res://assets/tiles/floor_board.png" id="tex_floor_board"]
 [ext_resource type="Texture2D" path="res://assets/tiles/floor_cement.png" id="tex_floor_cement"]
 [ext_resource type="Texture2D" path="res://assets/tiles/obj_bed.png" id="tex_obj_bed"]
@@ -68,6 +69,9 @@ size = Vector2(48, 48)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_near_zone"]
 size = Vector2(240, 240)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_room_near"]
+size = Vector2(388, 344)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_door_zone"]
 size = Vector2(140, 60)
@@ -1391,7 +1395,7 @@ position = Vector2(1560, 1094)
 collision_layer = 2
 collision_mask = 0
 script = ExtResource("3_interactable")
-message = "벽 한 면이 사진으로 덮여 있다. 가운데는 교복을 입은 여학생 한 명 — 사진 아래 '시우야, 생일 축하해.' 나머지는 이 학교 학생들의 얼굴이고, 몇 장은 붉은 펜으로 동그라미가 쳐져 있다."
+message = "벽 한 면이 사진으로 덮여 있다. 가운데는 시우 — '시우야, 생일 축하해.' 둘레에 학생 사진들. 세 장에 붉은 X. 강유진, 임나연, 조민혁. 그리고 X가 아직 없는 붉은 동그라미 하나. 작년 체육대회 반 사진에서 오려 낸 얼굴. …나다."
 prompt_text = "사진벽 보기"
 grants_flag = "saw_photo_wall"
 
@@ -1404,6 +1408,22 @@ scale = Vector2(2, 2)
 
 [node name="PhotoWallZone" type="CollisionShape2D" parent="PhotoWall"]
 shape = SubResource("RectangleShape2D_key_zone")
+
+
+[node name="PhotoWallNear" type="Area2D" parent="PhotoWall"]
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("17_proximity")
+skip_if_flag = "saw_photo_wall"
+grants_flag = "saw_photo_wall"
+line_speakers = PackedStringArray("", "", "", "이설", "이설", "이설")
+lines = PackedStringArray("벽 한 면이 사진으로 덮여 있다. 가운데는 시우 — '시우야, 생일 축하해.'", "둘레에 학생 사진들. 세 장에 붉은 X. 강유진, 임나연, 조민혁.", "그리고 X가 아직 없는 붉은 동그라미 하나. 작년 체육대회 반 사진에서 오려 낸 얼굴.", "…나?", "(나 시우한테 아무것도 안 했는데.)", "(…아무것도 안 했어. 그게 다야.)")
+line_emotions = PackedStringArray("", "", "", "fear", "fear", "fear")
+
+
+[node name="PhotoWallNearZone" type="CollisionShape2D" parent="PhotoWall/PhotoWallNear"]
+position = Vector2(110, -162)
+shape = SubResource("RectangleShape2D_room_near")
 
 
 [node name="Mark_JanitorSafe" type="Polygon2D" parent="WallGlow/Marks"]
@@ -1461,7 +1481,7 @@ position = Vector2(1570, 290)
 collision_layer = 2
 collision_mask = 0
 script = ExtResource("3_interactable")
-message = "열어 보지 않은 편지. 겉봉에 '교장 선생님께'. '제 딸 시우가 죽은 지 10년입니다. 선생님들은 그때도 모른 척하셨습니다. 이제는 제가 하겠습니다. — 박종태'"
+message = "되돌아온 편지. 겉봉에 '교장 선생님께', 뜯긴 흔적이 없다. 교무실 메모가 붙어 있다 — '전달 불요(종결 사안).' 안의 글씨가 비친다. '제 딸 시우가 죽은 지 한 달입니다. 선생님들은 그때도 모른 척하셨습니다. 이제는 제가 하겠습니다. — 박종태' (휴대폰으로 찍어 뒀다.)"
 prompt_text = "편지 읽기"
 grants_flag = "read_principal_letter"
 
@@ -1487,7 +1507,7 @@ position = Vector2(1520, 800)
 collision_layer = 2
 collision_mask = 0
 script = ExtResource("3_interactable")
-message = "서랍 안에 학생증 세 장이 나란히 놓여 있다. 3학년 1반 강유진. 2학년 2반 조민혁. 1학년 6반 임나연. 잃어버린 물건을 정리해 둔 것처럼 각도까지 맞춰 놓여 있다."
+message = "서랍 안에 학생증 세 장이 나란히 놓여 있다. 3학년 1반 강유진. 2학년 2반 조민혁. 1학년 6반 임나연. 잃어버린 물건을 정리해 둔 것처럼 각도까지 맞춰 놓여 있다. 넷째 칸이 비어 있다."
 prompt_text = "서랍 열기"
 grants_flag = "saw_student_cards"
 
@@ -1513,7 +1533,7 @@ position = Vector2(1810, 800)
 collision_layer = 2
 collision_mask = 0
 script = ExtResource("3_interactable")
-message = "손때 묻은 공책. 이름과 짧은 판단이 줄줄이 적혀 있다. '강유진 — 후배 때림.' '임나연 — 애들 시켜 한 명을 따돌림.' 그리고 마지막 줄. '조민혁 — 기물 파손. 집에서 맞고 온다는 걸 안다. 다른 애한테도 그럴지는 확실하지 않다. 그래도 만약을 위해.'"
+message = "손때 묻은 공책. 이름과 짧은 판단이 줄줄이 적혀 있다. '강유진 — 시우 괴롭힌 무리. 후배도 때림.' '임나연 — 시우 일로 농담.' '조민혁 — 시우 책상 찼다는 말이 있다. 확실하지 않다. 그래도 만약을 위해.' 그리고 마지막 줄. '이설 — 같은 반. 다 봤다. 아무 말도 안 했다.' (휴대폰으로 찍어 뒀다.)"
 prompt_text = "공책 읽기"
 grants_flag = "read_janitor_notebook"
 

@@ -7,28 +7,30 @@
    ]
   },
   "PrincipalLetter": {
-   "body": "[node name=\"PrincipalLetter\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(1150, 250)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"3_interactable\")\nmessage = \"열어 보지 않은 편지. 겉봉에 '교장 선생님께'. '제 딸 시우가 죽은 지 10년입니다. 선생님들은 그때도 모른 척하셨습니다. 이제는 제가 하겠습니다. — 박종태'\"\nprompt_text = \"편지 읽기\"\ngrants_flag = \"read_principal_letter\"\n\n",
+   "body": "[node name=\"PrincipalLetter\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(1150, 250)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"3_interactable\")\nmessage = \"되돌아온 편지. 겉봉에 '교장 선생님께', 뜯긴 흔적이 없다. 교무실 메모가 붙어 있다 — '전달 불요(종결 사안).' 안의 글씨가 비친다. '제 딸 시우가 죽은 지 한 달입니다. 선생님들은 그때도 모른 척하셨습니다. 이제는 제가 하겠습니다. — 박종태' (휴대폰으로 찍어 뒀다.)\"\nprompt_text = \"편지 읽기\"\ngrants_flag = \"read_principal_letter\"\n\n",
    "kids": [
     "[node name=\"PrincipalLetterVisual\" type=\"Sprite2D\" parent=\"PrincipalLetter\"]\nz_index = 1\ntexture_filter = 1\ntexture = ExtResource(\"10_note\")\n\n",
     "[node name=\"PrincipalLetterZone\" type=\"CollisionShape2D\" parent=\"PrincipalLetter\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n\n"
    ]
   },
   "PhotoWall": {
-   "body": "[node name=\"PhotoWall\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(250, 1500)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"3_interactable\")\nmessage = \"벽 한 면이 사진으로 덮여 있다. 가운데는 교복을 입은 여학생 한 명 — 사진 아래 '시우야, 생일 축하해.' 나머지는 이 학교 학생들의 얼굴이고, 몇 장은 붉은 펜으로 동그라미가 쳐져 있다.\"\nprompt_text = \"사진벽 보기\"\ngrants_flag = \"saw_photo_wall\"\n\n",
+   "body": "[node name=\"PhotoWall\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(250, 1500)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"3_interactable\")\nmessage = \"벽 한 면이 사진으로 덮여 있다. 가운데는 시우 — '시우야, 생일 축하해.' 둘레에 학생 사진들. 세 장에 붉은 X. 강유진, 임나연, 조민혁. 그리고 X가 아직 없는 붉은 동그라미 하나. 작년 체육대회 반 사진에서 오려 낸 얼굴. …나다.\"\nprompt_text = \"사진벽 보기\"\ngrants_flag = \"saw_photo_wall\"\n\n",
    "kids": [
     "[node name=\"PhotoWallVisual\" type=\"Polygon2D\" parent=\"PhotoWall\"]\nz_index = 1\ncolor = Color(0.3, 0.25, 0.2, 1)\npolygon = PackedVector2Array(-16, -10, 16, -10, 16, 10, -16, 10)\n\n",
-    "[node name=\"PhotoWallZone\" type=\"CollisionShape2D\" parent=\"PhotoWall\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n\n"
+    "[node name=\"PhotoWallZone\" type=\"CollisionShape2D\" parent=\"PhotoWall\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n\n",
+    "[node name=\"PhotoWallNear\" type=\"Area2D\" parent=\"PhotoWall\"]\ncollision_layer = 0\ncollision_mask = 1\nscript = ExtResource(\"17_proximity\")\nskip_if_flag = \"saw_photo_wall\"\ngrants_flag = \"saw_photo_wall\"\nline_speakers = PackedStringArray(\"\", \"\", \"\", \"이설\", \"이설\", \"이설\")\nlines = PackedStringArray(\"벽 한 면이 사진으로 덮여 있다. 가운데는 시우 — '시우야, 생일 축하해.'\", \"둘레에 학생 사진들. 세 장에 붉은 X. 강유진, 임나연, 조민혁.\", \"그리고 X가 아직 없는 붉은 동그라미 하나. 작년 체육대회 반 사진에서 오려 낸 얼굴.\", \"…나?\", \"(나 시우한테 아무것도 안 했는데.)\", \"(…아무것도 안 했어. 그게 다야.)\")\nline_emotions = PackedStringArray(\"\", \"\", \"\", \"fear\", \"fear\", \"fear\")\n\n",
+    "[node name=\"PhotoWallNearZone\" type=\"CollisionShape2D\" parent=\"PhotoWall/PhotoWallNear\"]\nposition = Vector2(110, -162)\nshape = SubResource(\"RectangleShape2D_room_near\")\n\n"
    ]
   },
   "StudentCards": {
-   "body": "[node name=\"StudentCards\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(170, 1620)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"3_interactable\")\nmessage = \"서랍 안에 학생증 세 장이 나란히 놓여 있다. 3학년 1반 강유진. 2학년 2반 조민혁. 1학년 6반 임나연. 잃어버린 물건을 정리해 둔 것처럼 각도까지 맞춰 놓여 있다.\"\nprompt_text = \"서랍 열기\"\ngrants_flag = \"saw_student_cards\"\n\n",
+   "body": "[node name=\"StudentCards\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(170, 1620)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"3_interactable\")\nmessage = \"서랍 안에 학생증 세 장이 나란히 놓여 있다. 3학년 1반 강유진. 2학년 2반 조민혁. 1학년 6반 임나연. 잃어버린 물건을 정리해 둔 것처럼 각도까지 맞춰 놓여 있다. 넷째 칸이 비어 있다.\"\nprompt_text = \"서랍 열기\"\ngrants_flag = \"saw_student_cards\"\n\n",
    "kids": [
     "[node name=\"StudentCardsVisual\" type=\"Sprite2D\" parent=\"StudentCards\"]\nz_index = 1\ntexture_filter = 1\ntexture = ExtResource(\"10_note\")\n\n",
     "[node name=\"StudentCardsZone\" type=\"CollisionShape2D\" parent=\"StudentCards\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n\n"
    ]
   },
   "JanitorNotebook": {
-   "body": "[node name=\"JanitorNotebook\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(450, 1450)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"3_interactable\")\nmessage = \"손때 묻은 공책. 이름과 짧은 판단이 줄줄이 적혀 있다. '강유진 — 후배 때림.' '임나연 — 애들 시켜 한 명을 따돌림.' 그리고 마지막 줄. '조민혁 — 기물 파손. 집에서 맞고 온다는 걸 안다. 다른 애한테도 그럴지는 확실하지 않다. 그래도 만약을 위해.'\"\nprompt_text = \"공책 읽기\"\ngrants_flag = \"read_janitor_notebook\"\n\n",
+   "body": "[node name=\"JanitorNotebook\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(450, 1450)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"3_interactable\")\nmessage = \"손때 묻은 공책. 이름과 짧은 판단이 줄줄이 적혀 있다. '강유진 — 시우 괴롭힌 무리. 후배도 때림.' '임나연 — 시우 일로 농담.' '조민혁 — 시우 책상 찼다는 말이 있다. 확실하지 않다. 그래도 만약을 위해.' 그리고 마지막 줄. '이설 — 같은 반. 다 봤다. 아무 말도 안 했다.' (휴대폰으로 찍어 뒀다.)\"\nprompt_text = \"공책 읽기\"\ngrants_flag = \"read_janitor_notebook\"\n\n",
    "kids": [
     "[node name=\"JanitorNotebookVisual\" type=\"Sprite2D\" parent=\"JanitorNotebook\"]\nz_index = 1\ntexture_filter = 1\ntexture = ExtResource(\"10_note\")\n\n",
     "[node name=\"JanitorNotebookZone\" type=\"CollisionShape2D\" parent=\"JanitorNotebook\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n\n"
@@ -44,7 +46,7 @@
  },
  "2": {
   "YujinClue": {
-   "body": "[node name=\"YujinClue\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(180, 1560)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"3_interactable\")\nmessage = \"구석 사물함에 체육복 상의가 개켜져 있다. 이름표는 3학년 1반 강유진. 주머니에서 나온 쪽지 — '유진아 후배 병원 갔다더라.' 뒷면에 다른 글씨, 굵고 눌러쓴 어른 글씨. '아무도 안 도와주니까 내가 한다.'\"\nprompt_text = \"조사\"\ngrants_flag = \"found_kangyujin\"\n\n",
+   "body": "[node name=\"YujinClue\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(180, 1560)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"3_interactable\")\nmessage = \"구석 사물함에 체육복 상의가 개켜져 있다. 이름표는 3학년 1반 강유진. 주머니에서 나온 쪽지 — '유진아 후배 병원 갔다더라. 작년 1학년 4반 걔도 너 땜에 운다던데.' 뒷면에 다른 글씨, 굵고 눌러쓴 어른 글씨. '아무도 안 도와주니까 내가 한다.'\"\nprompt_text = \"조사\"\ngrants_flag = \"found_kangyujin\"\n\n",
    "kids": [
     "[node name=\"YujinClueVisual\" type=\"Sprite2D\" parent=\"YujinClue\"]\nz_index = 1\ntexture_filter = 1\ntexture = ExtResource(\"10_note\")\n\n",
     "[node name=\"YujinClueZone\" type=\"CollisionShape2D\" parent=\"YujinClue\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n\n"
@@ -62,19 +64,19 @@
    "kids": [
     "[node name=\"HeadKeyVisual\" type=\"Sprite2D\" parent=\"HeadKey\"]\nz_index = 1\ntexture_filter = 1\ntexture = ExtResource(\"16_headtop\")\n\n",
     "[node name=\"HeadKeyZone\" type=\"CollisionShape2D\" parent=\"HeadKey\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n\n",
-    "[node name=\"HeadKeyNear\" type=\"Area2D\" parent=\"HeadKey\"]\ncollision_layer = 0\ncollision_mask = 1\nscript = ExtResource(\"17_proximity\")\nskip_if_flag = \"found_head_key\"\nportrait = ExtResource(\"15_eyekey\")\ncaption = \"2학년 2반 조민혁\"\nline_speaker = \"이설\"\nlines = PackedStringArray(\"…이거, 사람이잖아.\", \"(목소리가 안 나와…)\", \"이 얼굴… 2학년 2반 조민혁 맞지?\", \"뉴스에서 실종됐다던 애잖아.\", \"근데 눈에 박혀 있는 거… 열쇠야?\")\nline_emotions = PackedStringArray(\"fear\", \"fear\", \"suspicion\", \"suspicion\", \"fear\")\n\n",
+    "[node name=\"HeadKeyNear\" type=\"Area2D\" parent=\"HeadKey\"]\ncollision_layer = 0\ncollision_mask = 1\nscript = ExtResource(\"17_proximity\")\nskip_if_flag = \"found_head_key\"\nportrait = ExtResource(\"15_eyekey\")\ncaption = \"2학년 2반 조민혁\"\nline_speaker = \"이설\"\nlines = PackedStringArray(\"…이거, 사람이잖아.\", \"(목소리가 안 나와…)\", \"이 얼굴… 2학년 2반 조민혁 맞지?\", \"(오늘 낮에 복도에서 봤는데…)\", \"근데 눈에 박혀 있는 거… 열쇠야?\")\nline_emotions = PackedStringArray(\"fear\", \"fear\", \"suspicion\", \"suspicion\", \"fear\")\n\n",
     "[node name=\"HeadKeyNearZone\" type=\"CollisionShape2D\" parent=\"HeadKey/HeadKeyNear\"]\nshape = SubResource(\"RectangleShape2D_near_zone\")\n\n"
    ]
   },
   "CrisisManual": {
-   "body": "[node name=\"CrisisManual\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(2430, 1620)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"3_interactable\")\nmessage = \"누가 뽑아 놓고 잊은 인쇄물이 남아 있다. '학생 사망 사고 대응 매뉴얼 — 언론 차단, 유가족 합의 우선, 재학생 동요 최소화.'\"\nprompt_text = \"조사\"\ngrants_flag = \"read_crisis_manual\"\n\n",
+   "body": "[node name=\"CrisisManual\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(2430, 1620)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"3_interactable\")\nmessage = \"누가 뽑아 놓고 잊은 인쇄물이 남아 있다. '학생 사망 사고 대응 매뉴얼 — 언론 차단, 유가족 합의 우선, 재학생 동요 최소화.' (휴대폰으로 찍어 뒀다.)\"\nprompt_text = \"조사\"\ngrants_flag = \"read_crisis_manual\"\n\n",
    "kids": [
     "[node name=\"CrisisManualVisual\" type=\"Sprite2D\" parent=\"CrisisManual\"]\nz_index = 1\ntexture_filter = 1\ntexture = ExtResource(\"10_note\")\n\n",
     "[node name=\"CrisisManualZone\" type=\"CollisionShape2D\" parent=\"CrisisManual\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n\n"
    ]
   },
   "HistoryClue": {
-   "body": "[node name=\"HistoryClue\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(710, 1620)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"3_interactable\")\nmessage = \"10년 전 졸업앨범. 맨 뒤 추모 면, 1학년 박시우의 사진에 검은 테두리가 그려져 있다. 사이에 끼워진 신문 스크랩 — '교내 추락 사고로 학생 1명 사망'.\"\nprompt_text = \"조사\"\ngrants_flag = \"read_siwoo_past\"\n\n",
+   "body": "[node name=\"HistoryClue\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(710, 1620)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"3_interactable\")\nmessage = \"작년 1학년 4반 학급 문집. 맨 뒤 한 면에 시우의 사진, 검은 테두리. 앞 장 반 단체 사진 — 시우 자리에서 두 칸 옆에 내가 서 있다. 웃고 있다.\"\nprompt_text = \"조사\"\ngrants_flag = \"read_siwoo_past\"\n\n",
    "kids": [
     "[node name=\"HistoryClueVisual\" type=\"Sprite2D\" parent=\"HistoryClue\"]\nz_index = 1\ntexture_filter = 1\ntexture = ExtResource(\"10_note\")\n\n",
     "[node name=\"HistoryClueZone\" type=\"CollisionShape2D\" parent=\"HistoryClue\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n\n"
@@ -83,7 +85,7 @@
  },
  "3": {
   "NayeonClue": {
-   "body": "[node name=\"NayeonClue\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(700, 1620)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"3_interactable\")\nmessage = \"사안 파일. 표지에 '생활지도부' 도장이 찍혀 있다. '1학년 6반 임나연 — SNS 따돌림 주도.' 붙은 캡처는 단톡방 농담 한 줄이 퍼진 것뿐이다. 여백에 볼펜 글씨 — '장난이었다잖아.' 맨 위에 빨간 도장: 실종 신고 접수.\"\nprompt_text = \"조사\"\ngrants_flag = \"found_imnayeon\"\n\n",
+   "body": "[node name=\"NayeonClue\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(700, 1620)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"3_interactable\")\nmessage = \"사안 파일. 표지에 '생활지도부' 도장이 찍혀 있다. '1학년 6반 임나연 — SNS 따돌림 주도.' 붙은 캡처는 작년 일을 두고 단 농담 한 줄이 퍼진 것뿐이다. 여백에 볼펜 글씨 — '장난이었다잖아.' 맨 위에 도장: 장기 무단결석. 전학 예정.\"\nprompt_text = \"조사\"\ngrants_flag = \"found_imnayeon\"\n\n",
    "kids": [
     "[node name=\"NayeonClueVisual\" type=\"Sprite2D\" parent=\"NayeonClue\"]\nz_index = 1\ntexture_filter = 1\ntexture = ExtResource(\"10_note\")\n\n",
     "[node name=\"NayeonClueZone\" type=\"CollisionShape2D\" parent=\"NayeonClue\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n\n"
@@ -97,14 +99,14 @@
    ]
   },
   "JanitorWarning": {
-   "body": "[node name=\"JanitorWarning\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(1080, 250)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"3_interactable\")\nmessage = \"2년 전 인사 기록. '시설관리사 박종태 — 야간 순찰 중 학생에게 훈계. 주의 조치.' 아래 교감 메모가 붙어 있다. '30년 근무자다. 더 문제 삼지 말자.'\"\nprompt_text = \"조사\"\ngrants_flag = \"read_janitor_warning\"\n\n",
+   "body": "[node name=\"JanitorWarning\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(1080, 250)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"3_interactable\")\nmessage = \"올봄 인사 기록. '시설관리사 박종태 — 야간 순찰 중 학생에게 훈계. 주의 조치.' 아래 교감 메모가 붙어 있다. '작년 일도 있고. 더 문제 삼지 말자.'\"\nprompt_text = \"조사\"\ngrants_flag = \"read_janitor_warning\"\n\n",
    "kids": [
     "[node name=\"JanitorWarningVisual\" type=\"Sprite2D\" parent=\"JanitorWarning\"]\nz_index = 1\ntexture_filter = 1\ntexture = ExtResource(\"10_note\")\n\n",
     "[node name=\"JanitorWarningZone\" type=\"CollisionShape2D\" parent=\"JanitorWarning\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n\n"
    ]
   },
   "KeyCabinet": {
-   "body": "[node name=\"KeyCabinet\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(1240, 250)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"3_interactable\")\nmessage = \"열쇠 보관함. '2F 계단' 고리에는 열쇠 대신 점검표가 걸려 있다. — '2층 창고 적재함 정리. 확인 요망. -박'\"\nprompt_text = \"보관함 열기\"\ngrants_flag = \"opened_key_cabinet\"\n\n",
+   "body": "[node name=\"KeyCabinet\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(1240, 250)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"3_interactable\")\nmessage = \"열쇠 보관함. '2F 계단' 고리에는 열쇠 대신 점검표가 걸려 있다. — '11/27 2층 창고 적재함 정리. 확인 요망. -박'\"\nprompt_text = \"보관함 열기\"\ngrants_flag = \"opened_key_cabinet\"\n\n",
    "kids": [
     "[node name=\"KeyCabinetVisual\" type=\"Polygon2D\" parent=\"KeyCabinet\"]\nz_index = 1\ncolor = Color(0.45, 0.42, 0.3, 1)\npolygon = PackedVector2Array(-12, -14, 12, -14, 12, 14, -12, 14)\n\n",
     "[node name=\"KeyCabinetZone\" type=\"CollisionShape2D\" parent=\"KeyCabinet\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n\n"
@@ -132,7 +134,7 @@
    ]
   },
   "CounselRecord": {
-   "body": "[node name=\"CounselRecord\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(2090, 1620)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"3_interactable\")\nmessage = \"상담기록부가 펼쳐져 있다. 1학년 박시우 — 7회차. 주호소: '쉬는 시간이 제일 무서워요.' 학부모(부, 박종태) 면담. 마지막 장에 학교 회신이 붙어 있다. '가해 학생 특정 어려움. 추가 조치 없음.'\"\nprompt_text = \"조사\"\ngrants_flag = \"read_siwoo_counseling\"\n\n",
+   "body": "[node name=\"CounselRecord\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(2090, 1620)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"3_interactable\")\nmessage = \"상담기록부가 펼쳐져 있다. 작년 1학년 4반 박시우 — 7회차. 주호소: '쉬는 시간이 제일 무서워요.' 학부모(부, 박종태 — 본교 시설관리) 면담. 마지막 장에 학교 회신이 붙어 있다. '가해 학생 특정 어려움. 추가 조치 없음.'\"\nprompt_text = \"조사\"\ngrants_flag = \"read_siwoo_counseling\"\n\n",
    "kids": [
     "[node name=\"CounselRecordVisual\" type=\"Sprite2D\" parent=\"CounselRecord\"]\nz_index = 1\ntexture_filter = 1\ntexture = ExtResource(\"10_note\")\n\n",
     "[node name=\"CounselRecordZone\" type=\"CollisionShape2D\" parent=\"CounselRecord\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n\n"
@@ -148,21 +150,23 @@
  },
  "4": {
   "SiwooPainting": {
-   "body": "[node name=\"SiwooPainting\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(2290, 1620)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"3_interactable\")\nmessage = \"벽에 걸린 액자. 구석에 작게 적힌 서명 — 박시우. 나무 그늘 아래에 붓끝으로 눌러 쓴 작은 글씨가 있다. — 도와줘.\"\nprompt_text = \"그림 보기\"\ngrants_flag = \"read_siwoo_painting\"\n\n",
+   "body": "[node name=\"SiwooPainting\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(2290, 1620)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"3_interactable\")\nmessage = \"벽에 걸린 액자. 구석에 작게 적힌 서명 — 박시우. 나무 그늘 아래에 붓끝으로 눌러 쓴 작은 글씨가 있다. — 도와줘. (시우… 작년 우리 반이었던 그 시우다.)\"\nprompt_text = \"그림 보기\"\ngrants_flag = \"read_siwoo_painting\"\n\n",
    "kids": [
     "[node name=\"SiwooPaintingVisual\" type=\"Polygon2D\" parent=\"SiwooPainting\"]\nz_index = 1\ncolor = Color(0.35, 0.3, 0.45, 1)\npolygon = PackedVector2Array(-14, -12, 14, -12, 14, 12, -14, 12)\n\n",
-    "[node name=\"SiwooPaintingZone\" type=\"CollisionShape2D\" parent=\"SiwooPainting\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n\n"
+    "[node name=\"SiwooPaintingZone\" type=\"CollisionShape2D\" parent=\"SiwooPainting\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n\n",
+    "[node name=\"SiwooPaintingNear\" type=\"Area2D\" parent=\"SiwooPainting\"]\ncollision_layer = 0\ncollision_mask = 1\nscript = ExtResource(\"17_proximity\")\nskip_if_flag = \"read_siwoo_painting\"\ngrants_flag = \"read_siwoo_painting\"\nline_speaker = \"이설\"\nlines = PackedStringArray(\"(저 액자… 구석에 서명. 박시우.)\", \"(나무 그늘 밑에 작은 글씨… '도와줘'?)\", \"(시우… 작년 우리 반이었던 그 시우다.)\")\nline_emotions = PackedStringArray(\"suspicion\", \"fear\", \"fear\")\n\n",
+    "[node name=\"SiwooPaintingNearZone\" type=\"CollisionShape2D\" parent=\"SiwooPainting/SiwooPaintingNear\"]\nposition = Vector2(-60, -60)\nshape = SubResource(\"RectangleShape2D_paint_near\")\n\n"
    ]
   },
   "Belongings": {
-   "body": "[node name=\"Belongings\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(0, 0)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"3_interactable\")\nmessage = \"작업대 위에 비닐봉투 몇 개. 교복 단추, 이름표, 머리끈, 볼펜. 학생 소지품이다. 하나가 아니다 — 여러 명 것이다.\"\nprompt_text = \"비닐봉투 살펴보기\"\ngrants_flag = \"saw_belongings\"\n\n",
+   "body": "[node name=\"Belongings\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(0, 0)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"3_interactable\")\nmessage = \"작업대 위에 비닐봉투 몇 개. 교복 단추, 이름표, 머리끈, 볼펜. 학생 소지품이다. 세 사람 것. 하나는 오늘 넣은 것처럼 구겨지지도 않았다.\"\nprompt_text = \"비닐봉투 살펴보기\"\ngrants_flag = \"saw_belongings\"\n\n",
    "kids": [
     "[node name=\"BelongingsVisual\" type=\"Polygon2D\" parent=\"Belongings\"]\nz_index = 1\ncolor = Color(0.55, 0.62, 0.6, 1)\npolygon = PackedVector2Array(-13, -10, 13, -10, 13, 10, -13, 10)\n",
     "[node name=\"BelongingsZone\" type=\"CollisionShape2D\" parent=\"Belongings\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n"
    ]
   },
   "DateWall": {
-   "body": "[node name=\"DateWall\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(0, 0)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"3_interactable\")\nmessage = \"벽에 날짜가 적혀 있다. 3월 14일. 5월 22일. 8월 9일. 11월 3일. 1월 18일. 다섯 개. 뉴스에서 들은 실종 시기와 같다.\"\nprompt_text = \"벽에 적힌 날짜 읽기\"\ngrants_flag = \"saw_dates\"\n\n",
+   "body": "[node name=\"DateWall\" type=\"Area2D\" parent=\".\"]\nposition = Vector2(0, 0)\ncollision_layer = 2\ncollision_mask = 0\nscript = ExtResource(\"3_interactable\")\nmessage = \"벽에 날짜가 적혀 있다. 3월 14일. 6월 2일. 11월 27일. 마지막 날짜는 오늘이다. 잉크가 아직 번져 있다.\"\nprompt_text = \"벽에 적힌 날짜 읽기\"\ngrants_flag = \"saw_dates\"\n\n",
    "kids": [
     "[node name=\"DateWallVisual\" type=\"Polygon2D\" parent=\"DateWall\"]\nz_index = 1\ncolor = Color(0.55, 0.62, 0.6, 1)\npolygon = PackedVector2Array(-13, -10, 13, -10, 13, 10, -13, 10)\n",
     "[node name=\"DateWallZone\" type=\"CollisionShape2D\" parent=\"DateWall\"]\nshape = SubResource(\"RectangleShape2D_key_zone\")\n"

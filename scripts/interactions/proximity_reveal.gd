@@ -18,6 +18,14 @@ extends Area2D
 ## 순서대로 나온다. `line_emotions`를 순번으로 짝지어 준다(모자라면 기본 감정).
 @export var lines: PackedStringArray = PackedStringArray()
 @export var line_emotions: PackedStringArray = PackedStringArray()
+## 줄마다 화자를 따로 줄 때(스토리 v2). 비었거나 모자라면 `line_speaker`를 쓴다.
+## 지문과 이설의 말이 섞이는 장면(1층 사진 벽)에 쓴다.
+@export var line_speakers: PackedStringArray = PackedStringArray()
+## 대사를 내보낼 때 세우는 플래그(스토리 v2). **놓치면 이야기가 끊기는 장면**을
+## 고르는 단서가 아니라 다가서기만 해도 보게 만든다 — 4층 시우 그림(이설이 시우를
+## 알아본다), 1층 사진 벽(이설 자신이 명단에 있다). `skip_if_flag`와 같은 값을 주면
+## E로 먼저 읽은 경우 되풀이하지 않는다.
+@export var grants_flag: String = ""
 ## 이 플래그가 서 있으면 **통째로 건너뛴다**(#459) — 그림도 대사도 안 나온다.
 ##
 ## 2층 머리가 그렇다. 클로즈업 그림이 눈에 열쇠가 박힌 모습이라 뽑아 낸 뒤에도
@@ -73,15 +81,18 @@ func _on_entered(body: Node2D) -> void:
 	var gs := get_tree().get_first_node_in_group("game_state")
 	if gs == null:
 		return
+	if not grants_flag.is_empty():
+		gs.call("set_flag", grants_flag)
 	# 한꺼번에 넘긴다. **여기서 기다리며 한 줄씩 내면 안 된다** — 임자가
 	# 사라지는 순간 남은 줄이 같이 죽는다(위 `_exit_tree()`와 같은 이유).
 	# 순서와 간격은 HUD 자막 대기열이 맡는다(#454).
 	for i in lines.size():
 		var emotion := line_emotions[i] if i < line_emotions.size() else ""
-		if line_speaker.is_empty():
+		var speaker := line_speakers[i] if i < line_speakers.size() else line_speaker
+		if speaker.is_empty():
 			gs.call("request_notice", lines[i])
 		else:
-			gs.call("request_speech", line_speaker, lines[i], emotion)
+			gs.call("request_speech", speaker, lines[i], emotion)
 
 
 func _on_exited(body: Node2D) -> void:
